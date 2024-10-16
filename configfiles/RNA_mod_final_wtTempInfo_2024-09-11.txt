@@ -1,0 +1,197 @@
+MyID4Modomics	Name	Short_Name	Ref_Nucleobase	Moiety_Type	Final_Delta_Neutral_Formula	New_MODOMICS_Code	Old_MODOMICS_Code	New_RNAMods_Code	Old_RNAMods_Code	MODOMICS_Database_ID	Modification_Type	Sites	Moiety	Atom_Position	Note
+1	"1,2'-O-dimethyladenosine"	m1Am	A	nucleoside	C(2)H(4)	2000000901A	01A	_	_	32	NORMAL	A	base;ribose		
+3	"1,2'-O-dimethylguanosine"	m1Gm	G	nucleoside	C(2)H(4)	2000000901G	01G	¦Å	¦Å	63	NORMAL	G	base;ribose		
+5	"1,2'-O-dimethylinosine"	m1Im	A	nucleoside	C(2)H(3)N(-1)O(1)	2000009019A	019A	¦Î	¦Î	33	NORMAL	A	base;ribose		
+9	1-methyl-3-(3-amino-3-carboxypropyl)pseudouridine	m1acp3Y	U	nucleoside	C(5)H(9)N(1)O(2)	2000001309U	1309U	¦Á	¦Á	8	NORMAL	U	base		
+11	1-methyladenosine	m1A	A	nucleoside	C(1)H(2)	2000000001A	1A	_	""""	83	NORMAL	A	base		
+12	1-methylguanosine	m1G	G	nucleoside	C(1)H(2)	2000000001G	1G	K	K	22	NORMAL	G	base		
+13	1-methylinosine	m1I	A	nucleoside	C(1)H(1)N(-1)O(1)	2000000019A	19A	O	O	26	NORMAL	A	base		
+15	1-methylpseudouridine	m1Y	U	nucleoside	C(1)H(2)	2000000019U	19U	]	]	88	NORMAL	U	base		
+20	2'-O-methyl-5-hydroxymethylcytidine	hm5Cm	C	nucleoside	C(2)H(4)O(1)	2000009051C	051C	_	_	183	NORMAL	C	base;ribose		
+22	2'-O-methyladenosine	Am	A	nucleoside	C(1)H(2)	2000000090A	0A	_	:	127	NORMAL	A	ribose		
+24	2'-O-methylcytidine	Cm	C	nucleoside	C(1)H(2)	2000000090C	0C	B	B	84	NORMAL	C	ribose		
+25	2'-O-methylguanosine	Gm	G	nucleoside	C(1)H(2)	2000000090G	0G	#	#	28	NORMAL	G	ribose		
+26	2'-O-methylinosine	Im	A	nucleoside	C(1)H(1)N(-1)O(1)	2000000909A	09A	§º	¡Ü	128	NORMAL	A	ribose		
+28	2'-O-methylpseudouridine	Ym	U	nucleoside	C(1)H(2)	2000000909U	09U	Z	¦¦	103	NORMAL	U	ribose		
+30	2'-O-methyluridine	Um	U	nucleoside	C(1)H(2)	2000000090U	0U	J	J	50	NORMAL	U	ribose		
+31	2'-O-methyluridine 5-oxyacetic acid methyl ester	mcmo5Um	U	nucleoside	C(4)H(6)O(3)	2000090503U	0503U	_	_	179	NORMAL	U	base;ribose		
+33	2'-O-ribosyladenosine (phosphate)	Ar(p)	A	nucleoside	C(5)H(7)O(7)P(1)	2000000000A	00A	_	^	20	NORMAL	A	ribose		
+34	2'-O-ribosylguanosine (phosphate)	Gr(p)	G	nucleoside	C(5)H(7)O(7)P(1)	2000000900G	00G	_	_	34	NORMAL	G	ribose		
+36	2'3'-cyclic phosphate end	N2'3'cp	N	nucleotide	H(-2)O(-1)	2000003377N	3377N	_		174	Oligo 3-term;RNA 3-term	N	ribose		
+37	"2,8-dimethyladenosine"	"m2,8A"	A	nucleoside	C(2)H(4)	2000000028A	28A	¡À	¡À	136	NORMAL	A	base		
+39	2- methylthiomethylenethio-N6-isopentenyl-adenosine	msms2i6A	A	nucleoside	C(7)H(12)S(2)	2000021161A	21161A	¡ê	¡ê	182	NORMAL	A	base		
+41	2-geranylthiouridine	ges2U	U	nucleoside	C(10)H(16)O(-1)S(1)	2000000021U	21U	¦£	¦£	166	NORMAL	U	base		
+43	2-lysidine	k2C	C	nucleoside	C(6)H(12)N(2)O(1)	2000000021C	21C	}	}	101	NORMAL	C	base		
+45	2-methyladenosine	m2A	A	nucleoside	C(1)H(2)	2000000002A	2A	_	/	37	NORMAL	A	base		
+47	2-methylthio cyclic N6-threonylcarbamoyladenosine	ms2ct6A	A	nucleoside	C(7)H(8)O(3)S(1)	2000002164A	2164A	_	_	180	NORMAL	A	base		
+49	2-methylthio-N6-(cis-hydroxyisopentenyl) adenosine	ms2io6A	A	nucleoside	C(6)H(10)O(1)S(1)	2000002160A	2160A	¡Ù	¡Ù	126	NORMAL	A	base		
+51	2-methylthio-N6-hydroxynorvalylcarbamoyladenosine	ms2hn6A	A	nucleoside	C(7)H(11)N(1)O(4)S(1)	2000002163A	2163A	¡Ö	¡Ö	79	NORMAL	A	base		
+54	2-methylthio-N6-isopentenyladenosine	ms2i6A	A	nucleoside	C(6)H(10)S(1)	2000002161A	2161A	*	*	51	NORMAL	A	base		
+55	2-methylthio-N6-methyladenosine	ms2m6A	A	nucleoside	C(2)H(4)S(1)	2000000621A	621A	¡Þ	¡Þ	5	NORMAL	A	base		
+57	2-methylthio-N6-threonylcarbamoyladenosine	ms2t6A	A	nucleoside	C(6)H(9)N(1)O(4)S(1)	2000002162A	2162A	[	[	55	NORMAL	A	base		
+59	2-selenouridine	se2U	U	nucleoside	O(-1)Se(1)	2000000020U	20U	¦Ø	¦Ø	94	NORMAL	U	base		
+60	2-thio-2'-O-methyluridine	s2Um	U	nucleoside	C(1)H(2)O(-1)S(1)	2000000902U	02U	¡Ç	¡Ç	117	NORMAL	U	base;ribose		
+62	2-thiocytidine	s2C	C	nucleoside	O(-1)S(1)	2000000002C	2C	_	%	92	NORMAL	C	base		
+64	2-thiouridine	s2U	U	nucleoside	O(-1)S(1)	2000000002U	2U	2	2	100	NORMAL	U	base		
+66	"3,2'-O-dimethyluridine"	m3Um	U	nucleoside	C(2)H(4)	2000000903U	03U	¦Ò	¦Ò	57	NORMAL	U	base;ribose		
+68	"3-(3-amino-3-carboxypropyl)-5,6-dihydrouridine"	acp3D	U	nucleoside	C(4)H(9)N(1)O(2)	2000000308U	308U	_	_	137	NORMAL	U	base		
+70	3-(3-amino-3-carboxypropyl)pseudouridine	acp3Y	U	nucleoside	C(4)H(7)N(1)O(2)	2000000309U	309U	_	_	138	NORMAL	U	base		
+72	3-(3-amino-3-carboxypropyl)uridine	acp3U	U	nucleoside	C(4)H(7)N(1)O(2)	2000000030U	30U	X	X	75	NORMAL	U	base		
+75	3-methylcytidine	m3C	C	nucleoside	C(1)H(1)	2000000003C	3C	§»	'	52	NORMAL	C	base		
+76	3-methylpseudouridine	m3Y	U	nucleoside	C(1)H(2)	2000000039U	39U	_	¦ª	48	NORMAL	U	base		
+78	3-methyluridine	m3U	U	nucleoside	C(1)H(2)	2000000003U	3U	¦Ä	¦Ä	49	NORMAL	U	base		
+80	4-demethylwyosine	imG-14	G	nucleoside	C(3)H(2)	2000000004G	4G	_	_	108	NORMAL	G	base		
+83	4-thiouridine	s4U	U	nucleoside	O(-1)S(1)	2000000074U	74U	4	4	7	NORMAL	U	base		
+86	5' (3'-dephospho-CoA)	CoApN	N	nucleotide	C(21)H(35)N(7)O(15)P(3)S(1)	2000000455N	455N	_	_	149	Oligo 5-term;RNA 5-term	N	ribose		N´ú±í¿ÉÒÔÌæ»»³Ént.iniÖÐµÄÈÎÒâÒ»¸öÈ·ÇÐNT£¬Ö¸³ýÁËNºÍX
+87	5' (3'-dephosphoacetyl-CoA)	acCoApN	N	nucleotide	C(23)H(37)N(7)O(16)P(3)S(1)	2000004155N	4155N	_	_	150	Oligo 5-term;RNA 5-term	N	ribose		
+88	5' (3'-dephosphomalonyl-CoA)	malonyl-CoApN	N	nucleotide	C(24)H(37)N(7)O(18)P(3)S(1)	2000004255N	4255N	_	_	151	Oligo 5-term;RNA 5-term	N	ribose		
+89	5' (3'-dephosphosuccinyl-CoA)	succinyl-CoApN	N	nucleotide	C(25)H(39)N(7)O(18)P(3)S(1)	2000004355N	4355N	_	_	152	Oligo 5-term;RNA 5-term	N	ribose		
+90	5' diphosphate end	ppN	N	nucleotide	H(3)P(2)O(6)	2000000552N	552N	_	_	153	Oligo 5-term;RNA 5-term	N	ribose		
+91	5' hydroxyl end	5'-OH-N	N	nucleoside	H(1)	2000000550N	550N	_		173	Oligo 5-term;RNA 5-term	N	ribose		
+92	5' nicotinamide adenine dinucleotide	NADpN	N	nucleotide	C(21)H(27)N(7)O(16)P(3)	2000000255N	255N	¦®	¦®	154	Oligo 5-term;RNA 5-term	N	ribose		
+93	5' triphosphate end	pppN	N	nucleotide	H(4)P(3)O(9)	2000000553N	553N	_	_	147	Oligo 5-term;RNA 5-term	N	ribose		
+94	"5,2'-O-dimethylcytidine"	m5Cm	C	nucleoside	C(2)H(4)	2000000905C	05C	¦Ó	¦Ó	2	NORMAL	C	base;ribose		
+96	"5,2'-O-dimethyluridine"	m5Um	U	nucleoside	C(2)H(4)	2000000905U	05U	_	\	122	NORMAL	U	base;ribose		
+99	5-(carboxyhydroxymethyl)-2'-O-methyluridine methyl ester	mchm5Um	U	nucleoside	C(4)H(6)O(3)	2000090522U	0522U	b	b	164	NORMAL	U	base;ribose		
+101	5-(carboxyhydroxymethyl)uridine methyl ester	mchm5U	U	nucleoside	C(3)H(4)O(3)	2000000522U	522U	_	","	85	NORMAL	U	base		
+105	5-(isopentenylaminomethyl)-2'-O-methyluridine	inm5Um	U	nucleoside	C(7)H(13)N(1)	2000090583U	0583U	§À	_	145	NORMAL	U	base;ribose		
+107	5-(isopentenylaminomethyl)-2-thiouridine	inm5s2U	U	nucleoside	C(6)H(11)N(1)O(-1)S(1)	2000002583U	2583U	_	_	146	NORMAL	U	base		
+109	5-(isopentenylaminomethyl)uridine	inm5U	U	nucleoside	C(6)H(11)N(1)	2000000583U	583U	_	_	144	NORMAL	U	base		
+111	5-aminomethyl-2-geranylthiouridine	nm5ges2U	U	nucleoside	C(11)H(19)N(1)O(-1)S(1)	2000021510U	21510U	¦¤	¦¤	169	NORMAL	U	base		
+113	5-aminomethyl-2-selenouridine	nm5se2U	U	nucleoside	C(1)H(3)N(1)O(-1)Se(1)	2000020510U	20510U	¦Ð	¦Ð	62	NORMAL	U	base		
+115	5-aminomethyl-2-thiouridine	nm5s2U	U	nucleoside	C(1)H(3)N(1)O(-1)S(1)	2000002510U	2510U	¡Ò	¡Ò	35	NORMAL	U	base		
+117	5-aminomethyluridine	nm5U	U	nucleoside	C(1)H(3)N(1)	2000000510C	510U	¡È	¡È	115	NORMAL	U	base		
+119	5-carbamoylhydroxymethyluridine	nchm5U	U	nucleoside	C(2)H(3)N(1)O(2)	2000000531U	531U	r	r	163	NORMAL	U	base		
+121	5-carbamoylmethyl-2'-O-methyluridine	ncm5Um	U	nucleoside	C(3)H(5)N(1)O(1)	2000009053U	053U	~	~	29	NORMAL	U	base;ribose		
+123	5-carbamoylmethyl-2-thiouridine	ncm5s2U	U	nucleoside	C(2)H(3)N(1)S(1)	2000000253U	253U	l	l	162	NORMAL	U	base		
+125	5-carbamoylmethyluridine	ncm5U	U	nucleoside	C(2)H(3)N(1)O(1)	2000000053U	53U	&	&	43	NORMAL	U	base		
+127	5-carboxyhydroxymethyluridine	chm5U	U	nucleoside	C(2)H(2)O(3)	2000000520U	520U	¡Ý	¡Ý	73	NORMAL	U	base		
+129	5-carboxymethyl-2-thiouridine	cm5s2U	U	nucleoside	C(2)H(2)O(1)S(1)	2000002540U	2540U	_	_	11	NORMAL	U	base		
+131	5-carboxymethylaminomethyl-2'-O-methyluridine	cmnm5Um	U	nucleoside	C(4)H(7)N(1)O(2)	2000009051U	051U	)	)	23	NORMAL	U	base;ribose		
+133	5-carboxymethylaminomethyl-2-geranylthiouridine	cmnm5ges2U	U	nucleoside	C(13)H(21)N(1)O(1)S(1)	2000002151U	2151U	f	f	167	NORMAL	U	base		
+135	5-carboxymethylaminomethyl-2-selenouridine	cmnm5se2U	U	nucleoside	C(3)H(5)N(1)O(1)Se(1)	2000002051U	2051U	¡Í	¡Í	54	NORMAL	U	base		
+137	5-carboxymethylaminomethyl-2-thiouridine	cmnm5s2U	U	nucleoside	C(3)H(5)N(1)O(1)S(1)	2000000251U	251U	$	$	45	NORMAL	U	base		
+139	5-carboxymethylaminomethyluridine	cmnm5U	U	nucleoside	C(3)H(5)N(1)O(2)	2000000051U	51U	!	!	87	NORMAL	U	base		
+141	5-carboxymethyluridine	cm5U	U	nucleoside	C(2)H(2)O(2)	2000000052U	52U	_	_	44	NORMAL	U	base		
+143	5-cyanomethyluridine	cnm5U	U	nucleoside	C(2)H(1)N(1)	2000000055U	55U	_	_	178	NORMAL	U	base		
+145	5-formyl-2'-O-methylcytidine	f5Cm	C	nucleoside	C(2)H(2)O(1)	2000009071C	071C	¡ã	¡ã	104	NORMAL	C	base;ribose		
+147	5-formylcytidine	f5C	C	nucleoside	C(1)O(1)	2000000071C	71C	>	>	31	NORMAL	C	base		
+149	5-hydroxycytidine	ho5C	C	nucleoside	O(1)	2000000050C	50C	_	_	143	NORMAL	C	base		
+151	5-hydroxymethylcytidine	hm5C	C	nucleoside	C(1)H(2)O(1)	2000000051C	51C	_	_	119	NORMAL	C	base		
+152	5-hydroxyuridine	ho5U	U	nucleoside	O(1)	2000000050U	50U	¡Ø	¡Ø	64	NORMAL	U	base		
+154	5-methoxycarbonylmethyl-2'-O-methyluridine	mcm5Um	U	nucleoside	C(4)H(6)O(2)	2000090521U	0521U	¡É	¡É	80	NORMAL	U	base;ribose		
+156	5-methoxycarbonylmethyl-2-thiouridine	mcm5s2U	U	nucleoside	C(3)H(4)O(1)S(1)	2000002521U	2521U	3	3	68	NORMAL	U	base		
+157	5-methoxycarbonylmethyluridine	mcm5U	U	nucleoside	C(3)H(4)O(2)	2000000521U	521U	1	1	27	NORMAL	U	base		
+159	5-methoxyuridine	mo5U	U	nucleoside	C(1)H(2)O(1)	2000000501U	501U	5	5	74	NORMAL	U	base		
+161	5-methyl-2-thiouridine	m5s2U	U	nucleoside	C(1)H(2)O(-1)S(1)	2000000025U	25U	F	F	3	NORMAL	U	base		
+163	5-methylaminomethyl-2-geranylthiouridine	mnm5ges2U	U	nucleoside	C(12)H(21)N(1)O(-1)S(1)	2000021511U	21511U	h	h	168	NORMAL	U	base		
+165	5-methylaminomethyl-2-selenouridine	mnm5se2U	U	nucleoside	C(2)H(5)N(1)O(-1)Se(1)	2000020511U	20511U	_	_	78	NORMAL	U	base		
+167	5-methylaminomethyl-2-thiouridine	mnm5s2U	U	nucleoside	C(2)H(5)N(1)O(-1)S(1)	2000002511U	2511U	S	S	110	NORMAL	U	base		
+169	5-methylaminomethyluridine	mnm5U	U	nucleoside	C(2)H(5)N(1)	2000000511U	511U	{	{	129	NORMAL	U	base		
+170	5-methylcytidine	m5C	C	nucleoside	C(1)H(2)	2000000005C	5C	?	?	18	NORMAL	C	base		
+172	5-methyldihydrouridine	m5D	U	nucleoside	C(1)H(4)	2000000058U	58U	¦Ñ	¦Ñ	17	NORMAL	U	base		
+174	5-methyluridine	m5U	U	nucleoside	C(1)H(2)	2000000005U	5U	T	T	12	NORMAL	U	base		
+176	5-taurinomethyl-2-thiouridine	tm5s2U	U	nucleoside	C(3)H(7)N(1)O(2)S(2)	2000000254U	254U	_	_	91	NORMAL	U	base		
+178	5-taurinomethyluridine	tm5U	U	nucleoside	C(3)H(7)N(1)O(3)S(1)	2000000054U	54U	_	_	21	NORMAL	U	base		
+181	7-aminocarboxypropyl-demethylwyosine	yW-86	G	nucleoside	C(7)H(9)N(1)O(3)	2000000047C	47G	£¤	£¤	71	NORMAL	G	base		
+183	7-aminocarboxypropylwyosine	yW-72	G	nucleoside	C(8)H(11)N(1)O(2)	2000000347G	347G	¦¸	¦¸	77	NORMAL	G	base		
+184	7-aminocarboxypropylwyosine methyl ester	yW-58	G	nucleoside	C(9)H(13)N(1)O(2)	2000000348G	348G	_	_	112	NORMAL	G	base		
+188	7-aminomethyl-7-deazaguanosine	preQ1	G	nucleoside	C(2)H(4)	2000000101G	101G	_	_	123	NORMAL	G	base		
+191	7-cyano-7-deazaguanosine	preQ0	G	nucleoside	C(2)	2000000100G	100G	¦Õ	¦Õ	120	NORMAL	G	base		
+193	7-methylguanosine	m7G	G	nucleoside	C(1)H(1)	2000000007G	7G	7	7	116	NORMAL	G	base		
+195	8-methyladenosine	m8A	A	nucleoside	C(1)H(2)	2000000008A	8A	_	_	131	NORMAL	A	base		
+199	"N2,2'-O-dimethylguanosine"	m2Gm	G	nucleoside	C(2)H(4)	2000000902G	02G	¦Ã	¦Ã	102	NORMAL	G	base;ribose		
+201	"N2,7,2'-O-trimethylguanosine"	"m2,7Gm"	G	nucleoside	C(3)H(5)	2000009027G	027G	_	_	142	NORMAL	G	base;ribose		
+203	"N2,7-dimethylguanosine"	"m2,7G"	G	nucleoside	C(2)H(3)	2000000027G	27G	¡Å	¡Å	4	NORMAL	G	base		
+204	"N2,7-dimethylguanosine cap (cap DMG)"	"m2,7GpppN"	N	nucleotide	C(12)H(17)N(5)O(13)P(3)	2000279553N	279553N	_	_	133	RNA 5-term	N	ribose		
+206	"N2,N2,2'-O-trimethylguanosine"	"m2,2Gm"	G	nucleoside	C(3)H(6)	2000009022G	022G	|	|	40	NORMAL	G	base;ribose		
+208	"N2,N2,7-trimethylguanosine"	"m2,2,7G"	G	nucleoside	C(3)H(5)	2000000227G	227G	¡Ï	¡Ï	111	NORMAL	G	base		
+209	"N2,N2,7-trimethylguanosine cap (cap TMG)"	"m2,2,7GpppN"	N	nucleotide	C(13)H(19)N(5)O(13)P(3)	2002279553N	2279553N	_	_	134	RNA 5-term	N	ribose		
+211	"N2,N2-dimethylguanosine"	"m2,2G"	G	nucleoside	C(2)H(4)	2000000022G	22G	R	R	13	NORMAL	G	base		
+213	N2-methylguanosine	m2G	G	nucleoside	C(1)H(2)	2000000002G	2G	L	L	36	NORMAL	G	base		
+214	"N4,2'-O-dimethylcytidine"	m4Cm	C	nucleoside	C(2)H(4)	2000000904C	04C	¦Ë	¦«	39	NORMAL	C	base;ribose		
+215	"N4,N4,2'-O-trimethylcytidine"	"m4,4Cm"	C	nucleoside	C(3)H(6)	2000009044C	044C	¦Â	¦Â	69	NORMAL	C	base;ribose		
+217	"N4,N4-dimethylcytidine"	"m4,4C"	C	nucleoside	C(2)H(4)	2000000044C	44C	¦Ì	¦Ì	15	NORMAL	C	base		
+218	N4-acetyl-2'-O-methylcytidine	ac4Cm	C	nucleoside	C(3)H(4)O(1)	2000009042C	042C	_	_	106	NORMAL	C	base;ribose		
+219	N4-acetylcytidine	ac4C	C	nucleoside	C(2)H(2)O(1)	2000000042C	42C	M	M	81	NORMAL	C	base		
+220	N4-methylcytidine	m4C	C	nucleoside	C(1)H(2)	2000000004C	4C	¦Í	¦Í	9	NORMAL	C	base		
+221	"N6,2'-O-dimethyladenosine"	m6Am	A	nucleoside	C(2)H(4)	2000000906A	06A	¦Ö	¦Ö	82	NORMAL	A	base;ribose		
+223	"N6,N6,2'-O-trimethyladenosine"	"m6,6Am"	A	nucleoside	C(3)H(6)	2000009066A	066A	¦Ç	¦Ç	124	NORMAL	A	base;ribose		
+225	"N6,N6-dimethyladenosine"	"m6,6A"	A	nucleoside	C(2)H(4)	2000000066A	66A	¦Æ	¦Æ	41	NORMAL	A	base		
+226	N6-(cis-hydroxyisopentenyl)adenosine	io6A	A	nucleoside	C(5)H(8)O(1)	2000000060A	60A	_	`	10	NORMAL	A	base		
+228	N6-acetyladenosine	ac6A	A	nucleoside	C(2)H(2)O(1)	2000000064A	64A	_	_	125	NORMAL	A	base		
+230	N6-formyladenosine	f6A	A	nucleoside	C(1)O(1)	2000000067A	67A	_	_	177	NORMAL	A	base		
+232	N6-glycinylcarbamoyladenosine	g6A	A	nucleoside	C(3)H(3)N(1)O(3)	2000000065A	65A	¡Ô	¡Ô	114	NORMAL	A	base		
+234	N6-hydroxymethyladenosine	hm6A	A	nucleoside	C(1)H(2)O(1)	2000000068A	68A	_	_	176	NORMAL	A	base		
+236	N6-hydroxynorvalylcarbamoyladenosine	hn6A	A	nucleoside	C(6)H(9)N(1)O(4)	2000000063A	63A	¡Ì	¡Ì	19	NORMAL	A	base		
+239	N6-isopentenyladenosine	i6A	A	nucleoside	C(5)H(8)	2000000061A	61A	§¹	+	56	NORMAL	A	base		
+240	N6-methyl-N6-threonylcarbamoyladenosine	m6t6A	A	nucleoside	C(5)H(7)N(1)O(4)	2000000662A	662A	E	E	16	NORMAL	A	base		
+242	N6-methyl-adenosine pentaphosphate 5' cap (cap m6Ap5N)	m6ApppppN	N	nucleotide	C(11)H(19)N(5)O(18)P(5)	2000064555N	64555N	_		338	RNA 5-term	N	ribose		
+243	N6-methyl-adenosine tetraphosphate 5' cap (cap m6Ap4N)	m6AppppN	N	nucleotide	C(11)H(18)N(5)O(15)P(4)	2000064554N	64554N	_		337	RNA 5-term	N	ribose		
+244	N6-methyl-adenosine triphosphate 5' cap (cap m6A)	m6ApppN	N	nucleotide	C(11)H(17)N(5)O(12)P(3)	2000064553N	64553N	_		336	RNA 5-term	N	ribose		
+245	N6-methyladenosine	m6A	A	nucleoside	C(1)H(2)	2000000006A	6A	§¨	=	96	NORMAL	A	base		
+247	N6-threonylcarbamoyladenosine	t6A	A	nucleoside	C(5)H(8)N(2)O(3)	2000000062A	62A	6	6	130	NORMAL	A	base		
+249	N7-methyl-guanosine  tetraphosphate 5' cap (cap m7Gp4N)	m7GppppN	N	nucleotide	C(11)H(18)N(5)O(16)P(4)	2000079554N	79554N	_		339	RNA 5-term	N	ribose		
+250	N7-methyl-guanosine cap (cap 0)	m7GpppN	N	nucleotide	C(11)H(17)N(5)O(13)P(3)	2000079553N	79553N	ý	ý	132	RNA 5-term	N	ribose		
+257	adenosine	A	A	nucleoside	H(0)	A	A	A	A	109	NORMAL	A	no		
+258	adenosine pentaphosphate 5' cap (cap Ap5N)	ApppppN	N	nucleotide	C(10)H(17)N(5)O(18)P(5)	2000004555N	4555N	_		335	RNA 5-term	N	ribose		
+259	adenosine tetraphosphate 5' cap (cap Ap4N)	AppppN	N	nucleotide	C(10)H(16)N(5)O(15)P(4)	2000004554N	4554N	_		334	RNA 5-term	N	ribose		
+260	adenosine triphosphate 5' cap (cap A)	ApppN	N	nucleotide	C(10)H(15)N(5)O(12)P(3)	2000004553N	4553N	_		333	RNA 5-term	N	ribose		
+266	agmatidine	C+	C	nucleoside	C(5)H(12)N(4)O(-1)	2000000020C	20C	_	_	141	NORMAL	C	base		
+268	alpha-dimethylmonophosphate 5' cap	mmpN	N	nucleotide	C(2)H(6)O(3)P(1)	2000002551N	2551N	_		170	RNA 5-term	N	ribose		
+269	alpha-methylmonophosphate 5' cap	mpN	N	nucleotide	C(1)H(4)O(3)P(1)	2000001551N	1551N	_		171	RNA 5-term	N	ribose		
+271	archaeosine	G+	G	nucleoside	C(2)H(3)N(1)	2000000103G	103G	(	(	99	NORMAL	G	base		
+273	cyclic N6-threonylcarbamoyladenosine	ct6A	A	nucleoside	C(5)H(5)N(1)O(3)	2000000069A	69A	e	e	175	NORMAL	A	base		
+275	cytidine	C	C	nucleoside	H(0)	C	C	C	C	46	NORMAL	C	no		
+278	dihydrouridine	D	U	nucleoside	H(2)	2000000008U	8U	D	D	14	NORMAL	U	base		
+279	epoxyqueuosine	oQ	G	nucleoside	C(7)H(10)O(3)	2000000102G	102G	_	_	6	NORMAL	G	base		
+281	galactosyl-queuosine	galQ	G	nucleoside	C(13)H(20)O(7)	2000000104G	104G	9	9	86	NORMAL	G	base		
+283	gamma-methyltriphosphate 5' cap	mpppN	N	nucleotide	C(1)H(6)O(9)P(3)	2000001553N	1553N	¡ì	¡ì	135	RNA 5-term	N	ribose		
+284	glutamyl-queuosine	gluQ	G	nucleoside	C(12)H(16)N(1)O(5)	2000000105G	105G	_	_	42	NORMAL	G	base		
+287	guanosine	G	G	nucleoside	H(0)	G	G	G	G	38	NORMAL	G	no		
+289	guanosine triphosphate 5' cap (cap G)	GpppN	N	nucleotide	C(10)H(15)N(5)O(13)P(3)	2000009553N	9553N	_	_	148	RNA 5-term	N	ribose		
+294	hydroxy-N6-threonylcarbamoyladenosine	ht6A	A	nucleoside	C(5)H(7)N(1)O(5)	2000002165A	2165A	_	_	181	NORMAL	A	base		
+296	hydroxywybutosine	OHyW	G	nucleoside	C(11)H(15)N(1)O(5)	2000034830G	34830G	_	_	97	NORMAL	G	base		
+298	inosine	I	A	nucleoside	H(-1)N(-1)O(1)	2000000009A	9A	I	I	113	NORMAL	A	base		
+300	isowyosine	imG2	G	nucleoside	C(4)H(4)	2000000042G	42G	_	_	89	NORMAL	G	base		
+302	mannosyl-queuosine	manQ	G	nucleoside	C(13)H(19)O(7)	2000000106G	106G	8	8	90	NORMAL	G	base		
+304	methylated undermodified hydroxywybutosine	OHyWy	G	nucleoside	C(9)H(13)N(1)O(3)	2000003480G	3480G	y	y	160	NORMAL	G	base		
+306	methylwyosine	mimG	G	nucleoside	C(5)H(6)	2000000342G	342G	¡Æ	¡Æ	59	NORMAL	G	base		
+308	peroxywybutosine	o2yW	G	nucleoside	C(11)H(15)N(1)O(6)	2000034832G	34832G	W	W	121	NORMAL	G	base		
+310	pseudouridine	Y	U	nucleoside	H(0)	2000000009U	9U	P	P	118	NORMAL	U	no		Identified as NT
+313	queuosine	Q	G	nucleoside	C(7)H(10)O(2)	2000000010G	10G	Q	Q	65	NORMAL	G	base		
+315	undermodified hydroxywybutosine	OHyWx	G	nucleoside	C(8)H(11)N(1)O(3)	2000003470G	3470G	_	_	93	NORMAL	G	base		
+324	uridine	U	U	nucleoside	H(0)	U	U	U	U	60	NORMAL	U	no		
+325	uridine 5-oxyacetic acid	cmo5U	U	nucleoside	C(2)H(2)O(3)	2000000502U	502U	V	V	47	NORMAL	U	base		
+326	uridine 5-oxyacetic acid methyl ester	mcmo5U	U	nucleoside	C(3)H(4)O(3)	2000000503U	503U	¦Ô	¦Ô	58	NORMAL	U	base		
+330	wybutosine	yW	G	nucleoside	C(11)H(15)N(1)O(4)	2000003483G	3483G	Y	Y	30	NORMAL	G	base		
+333	wyosine	imG	G	nucleoside	C(4)H(4)	2000000034G	34G	_	_	139	NORMAL	G	base		
+	5'-phosphate	5'-p	N	ribose	H(2)P(1)O(3)					-1	Oligo 5-term;RNA 5-term	N	ribose		
+	3'-phosphate	3'-p	N	ribose	O(1)H(1)					-1	Oligo 3-term;RNA 3-term	N	ribose		
+	3'-diphosphate	3'-pp	N	ribose	H(2)P(1)O(3)					-1	Oligo 3-term;RNA 3-term	N	ribose		
+	3'-triphosphate	3'-ppp	N	ribose	H(3)P(2)O(6)					-1	Oligo 3-term;RNA 3-term	N	ribose		
+	3'-hydroxyl	3'-OH	N	ribose	O(-2)P(-1)					-1	Oligo 3-term;RNA 3-term	N	ribose		
+	unknown nucleotide	X	X	nucleotide	H(0)					-1	NORMAL	X	unknown		
+	unknown modification	xX	X	nucleotide	H(0)					-1	NORMAL	X	unknown		
+	unknown modified cytosine	xC	C	nucleotide	H(0)					-1	NORMAL	C	unknown		
+	unknown modified guanosine	xG	G	nucleotide	H(0)					-1	NORMAL	G	unknown		
+	unknown modified adenosine	xA	A	nucleotide	H(0)					-1	NORMAL	A	unknown		
+	unknown modified uridine	xU	U	nucleotide	H(0)					-1	NORMAL	U	unknown		
+	2'-O-methylated unknown nucleotide	Xm	X	ribose	C(1)H(2)					-1	NORMAL	X	ribose		
+	Phosphorothioate bond (A*N)	A*N	A	phosphate	O(-1)S(1)					-1	NORMAL	A	phosphate		
+	Phosphorothioate bond (G*N)	G*N	G	phosphate	O(-1)S(1)					-1	NORMAL	G	phosphate		
+	Phosphorothioate bond (C*N)	C*N	C	phosphate	O(-1)S(1)					-1	NORMAL	C	phosphate		
+	Phosphorothioate bond (U*N)	U*N	U	phosphate	O(-1)S(1)					-1	NORMAL	U	phosphate		
+	Phosphorothioate bond (Y*N)	Y*N	Y	phosphate	O(-1)S(1)					-1	NORMAL	Y	phosphate		
+	Phosphorothioate bond (I*N)	I*N	I	phosphate	O(-1)S(1)					-1	NORMAL	I	phosphate		
+	m7GpppNm (cap1)	cap1	N	ribose	C(12)H(19)N(5)O(13)P(3)					-1	RNA 5-term	N	ribose		
+	m7GpppN1mN2m (cap2)	cap2	N	ribose	C(13)H(21)N(5)O(13)P(3)					-1	RNA 5-term	N	ribose		
+	inosine	I	I	nucleoside	H(0)					-1	NORMAL	I	no		
+	"1,2'-O-dimethylinosine"	m1Im	I	nucleoside	C(2)H(4)					-1	NORMAL	I	base;ribose		33
+	1-methylinosine	m1I	I	nucleoside	C(1)H(2)					-1	NORMAL	I	base		26
+	2'-O-methylinosine	Im	I	nucleoside	C(1)H(2)					-1	NORMAL	I	ribose		128
+	1-methyl-3-(3-amino-3-carboxypropyl)pseudouridine	m1acp3Y	Y	nucleoside	C(5)H(9)N(1)O(2)					-1	NORMAL	Y	base		8
+	1-methylpseudouridine	m1Y	Y	nucleoside	C(1)H(2)					-1	NORMAL	Y	base		88
+	2'-O-methylpseudouridine	Ym	Y	nucleoside	C(1)H(2)					-1	NORMAL	Y	ribose		103
+	3-(3-amino-3-carboxypropyl)pseudouridine	acp3Y	Y	nucleoside	C(4)H(7)N(1)O(2)					-1	NORMAL	Y	base		138
+	3-methylpseudouridine	m3Y	Y	nucleoside	C(1)H(2)					-1	NORMAL	Y	base		48

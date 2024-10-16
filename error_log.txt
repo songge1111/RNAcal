@@ -1,0 +1,6 @@
+Traceback (most recent call last):
+  File "/Users/songge/RNA/RNAcalculator/main.py", line 122, in <module>
+    class RNACalculator(QMainWindow):
+  File "/Users/songge/RNA/RNAcalculator/main.py", line 619, in RNACalculator
+    def update_modification_var_inRNAutil(self, *args, **kwargs):
+TypeError: bytes or ASCII string expected not 'function'
