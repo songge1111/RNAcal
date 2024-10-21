@@ -26,8 +26,11 @@ from modification_config_dialog import ModificationConfigDialog
 from RNAresidue_config_dialog import RNAResidueConfigDialog
 from prime5termini_config_dialog import Prime5TerminiDialog
 from prime3termini_config_dialog import Prime3TerminiDialog
+from molecular_mass_calculator import MolecularMassCalculator
+from isotope_distribution_modeler import IsotopeDistributionModeler
+
 from manual_dialog import ManualDialog
-from configpath import mod_ini_path, icon_path, prime5_termini_ini_path, prime3_termini_ini_path
+from configpath import rna_mod_ini_path, dna_mod_ini_path, icon_path, prime5_termini_ini_path, prime3_termini_ini_path
 
 import traceback
 
@@ -144,7 +147,7 @@ class RNACalculator(QMainWindow):
     @error_handler
     def initUI(self, *args, **kwargs):
         self.setWindowTitle('RNA Mass Calculator')
-        self.setGeometry(100, 100, 1000, 1000)
+        self.setGeometry(100, 100, 1200, 1000)
         # self.setStyleSheet("background-color: #F5F5F5;")  # 设置浅灰色背景，F5F5F5
         # 设置应用程序图标
         
@@ -178,6 +181,7 @@ class RNACalculator(QMainWindow):
         self.seq_type_combo = QComboBox()
         self.seq_type_combo.addItems(['RNA', 'DNA'])
         self.seq_type_combo.setSizePolicy(QSizePolicy.Expanding, QSizePolicy.Fixed)
+        self.seq_type_combo.currentTextChanged.connect(lambda: self.load_modifications_into_UI(self.seq_type_combo.currentText()))
         input_layout.addWidget(self.seq_type_combo, 1, 1)
 
         # RNA序列输入
@@ -191,10 +195,12 @@ class RNACalculator(QMainWindow):
         prime_layout = QHBoxLayout(prime_widget)
         prime_layout.setContentsMargins(0, 0, 0, 0)
         self.prime5_combo = QComboBox()
-        self.load_termini(termini=5)
+        prime5_names = rnautil.get_termini_info_ls(termini=5)
+        self.prime5_combo.addItems(prime5_names)
         # self.prime5_combo.addItems(['OH', 'P', 'cap0', 'cap1', 'cap2'])
         self.prime3_combo = QComboBox()
-        self.load_termini(termini=3)
+        prime3_names = rnautil.get_termini_info_ls(termini=3)
+        self.prime3_combo.addItems(prime3_names)
         # self.prime3_combo.addItems(['OH', 'P', 'cP'])
         prime_layout.addWidget(QLabel("5' termini:"))
         prime_layout.addWidget(self.prime5_combo)
@@ -283,7 +289,7 @@ class RNACalculator(QMainWindow):
         """)
 
         self.mod_combo.setSizePolicy(QSizePolicy.Expanding, QSizePolicy.Fixed)
-        self.load_modifications()
+        self.load_modifications_into_UI(seq_type=self.seq_type_combo.currentText())
         mod_combo_layout.addWidget(self.mod_combo)
         mod_layout.addLayout(mod_combo_layout)
 
@@ -296,21 +302,6 @@ class RNACalculator(QMainWindow):
         input_layout.setContentsMargins(5, 5, 5, 5)  # 设置布局的外边距
         input_layout.setSpacing(5)  # 设置布局中元素之间的间距
         
-
-        # # 添加提示信息
-        # hint_label = QLabel('''NOTE: Your interested modifications should be in the current available modification list.
-        #                     ''')
-        # hint_label.setWordWrap(True)  # 允许文本换行
-        # input_layout.addWidget(hint_label, 5, 0, 1, 2)  # 跨两列显示
-
-        # # 添加修饰选择下拉框
-        # input_layout.addWidget(QLabel('NOTE: Current available modifications:'), 6, 0)
-        # self.mod_combo = QComboBox()
-        # self.mod_combo.setSizePolicy(QSizePolicy.Expanding, QSizePolicy.Fixed)
-        # self.load_modifications()
-        # input_layout.addWidget(self.mod_combo, 6, 1)
-        # input_layout.addWidget(QLabel('NOTE: If your interested modification is not in this list, please define it through the modification config.'), 7, 0, 1, 2)
-
         # Ion模式选择
         input_layout.addWidget(QLabel('Ion Mode:'), 6, 0)
         self.ion_combo = QComboBox()
@@ -473,68 +464,23 @@ class RNACalculator(QMainWindow):
 
     @pyqtSlot()
     def on_prime5_termini_changed(self):
-        self.load_termini(termini=5)
+        rnautil.get_termini_info_ls(termini=5)
 
     @pyqtSlot()
     def on_prime3_termini_changed(self):
-        self.load_termini(termini=3)
+        rnautil.get_termini_info_ls(termini=3)
 
     def load_rna_residues():
         pass
 
-    def load_termini(self, termini):
-        if termini == 5:
-            self.prime5_combo.clear()
-            inipath = prime5_termini_ini_path
-        elif termini == 3:
-            self.prime3_combo.clear()
-            inipath = prime3_termini_ini_path
-
-        with open(inipath, 'r') as file:
-            lines = file.readlines()
-            for line in lines:
-                if line.strip() and line.startswith('T'):
-                    full_name = line.split('=')[1].split('|')[0]
-                    if '[' in full_name and ']' in full_name:
-                        outer_name, inner_name = full_name.split('[')
-                        inner_name = inner_name.strip(']')
-                        if len(outer_name) < len(inner_name):
-                            short_name, name = outer_name, inner_name
-                        else:
-                            short_name, name = inner_name, outer_name
-                    else:
-                        name = short_name = full_name
-                    if termini == 5:
-                        self.prime5_combo.addItem(short_name)
-                    elif termini == 3:
-                        self.prime3_combo.addItem(short_name)
-
     @pyqtSlot()
-    def on_modifications_changed(self):
-        self.load_modifications()
+    @error_handler
+    def on_modifications_changed(self, seq_type, *args, **kwargs):
+        self.load_modifications_into_UI(seq_type)
     
     @error_handler
-    def load_modifications(self, *args, **kwargs):
-        # 加载modification到界面上的mod提示窗口中
-        modifications = []
-        
-        if not os.path.exists(mod_ini_path):
-            print(f"Error: Can not find '{mod_ini_path}'")
-        else:
-            with open(mod_ini_path, 'r') as file:
-                lines = file.readlines()
-        
-        for line in lines:
-            if line.lower().startswith('name'):
-                values = line.strip().split('=')[1].split('\t')
-                name_parts = values[0].strip('[]').split('][')
-                short_name = name_parts[1]
-                name = name_parts[0]
-                sites = values[2]
-                formula = values[4]
-                mono_mass = values[5]
-                modifications.append(f"{short_name} [{name}]      [{sites}]  [{formula}]  [{float(mono_mass):.4f}]")
-        
+    def load_modifications_into_UI(self, seq_type: str='RNA', *args, **kwargs):
+        modifications = rnautil.load_modifications(seq_type)
         self.mod_combo.clear()  # 清除现有项目
         self.mod_combo.addItems(modifications)
 
@@ -546,14 +492,14 @@ class RNACalculator(QMainWindow):
         file_menu = menubar.addMenu('File')
 
         # 添加 Print 功能
-        print_action = QAction('Print', self)
-        print_action.triggered.connect(self.direct_print)
-        file_menu.addAction(print_action)
+        # print_action = QAction('Print', self)
+        # print_action.triggered.connect(self.direct_print)
+        # file_menu.addAction(print_action)
         
-        # 添加 Print Preview 功能
-        preview_action = QAction('Print Preview', self)
-        preview_action.triggered.connect(self.print_result)
-        file_menu.addAction(preview_action)
+        # # 添加 Print Preview 功能
+        # preview_action = QAction('Print Preview', self)
+        # preview_action.triggered.connect(self.print_result)
+        # file_menu.addAction(preview_action)
         
         # 添加 Save As 功能
         save_as_action = QAction('Save As', self)
@@ -584,6 +530,19 @@ class RNACalculator(QMainWindow):
         prime3_termini_config_action.triggered.connect(self.open_prime3_termini_config)
         tools_menu.addAction(prime3_termini_config_action)
 
+        # 添加 Molecular Mass Calculator 动作
+        mass_calc_action = QAction("Molecular Mass Calculator", self)
+        mass_calc_action.triggered.connect(self.show_mass_calculator)
+        tools_menu.addAction(mass_calc_action)
+        self.mass_calculator = MolecularMassCalculator(self)
+
+         # 添加 Isotope Distribution Modeler 动作
+        isotope_modeler_action = QAction("Isotope Distribution Modeler", self)
+        isotope_modeler_action.triggered.connect(self.show_isotope_modeler)
+        tools_menu.addAction(isotope_modeler_action)
+        self.isotope_modeler = IsotopeDistributionModeler(self)
+
+        
         # 创建 View 菜单
         view_menu = menubar.addMenu('View')
 
@@ -603,6 +562,29 @@ class RNACalculator(QMainWindow):
         help_menu.addAction(manual_action)
 
     @error_handler
+    def show_isotope_modeler(self, *args, **kwargs):
+        # 初始化 IsotopeDistributionModeler 窗口
+        self.isotope_modeler.show()
+
+    @error_handler
+    def closeEvent(self, event, *args, **kwargs):
+        # 确保在主窗口关闭时，同位素分布建模器窗口也关闭
+        self.isotope_modeler.close()
+        event.accept()
+
+    
+    @error_handler
+    def show_mass_calculator(self, *args, **kwargs):
+        # 初始化 MolecularMassCalculator 窗口
+        self.mass_calculator.show()
+    
+    @error_handler
+    def closeEvent(self, event, *args, **kwargs):
+        # 确保在主窗口关闭时，质量计算器窗口也关闭
+        self.mass_calculator.close()
+        event.accept()
+
+    @error_handler
     def show_manual(self, *args, **kwargs):
         manual_dialog = ManualDialog(self)
         manual_dialog.exec_()
@@ -615,9 +597,17 @@ class RNACalculator(QMainWindow):
     @error_handler
     def open_modification_config(self, *args, **kwargs):
         dialog = ModificationConfigDialog(self)
-        dialog.modifications_changed.connect(self.on_modifications_changed)
+        dialog.modifications_changed.connect(lambda: self.on_modifications_changed(self.seq_type_combo.currentText()))
         dialog.modifications_changed.connect(self.update_modification_var_inRNAutil)
+        dialog.modifications_changed.connect(self.update_modification_var_inIsotopeModeler)
         dialog.exec_()
+
+    @pyqtSlot()
+    @error_handler
+    def update_modification_var_inIsotopeModeler(self, *args, **kwargs):
+         if hasattr(self, 'isotope_modeler'):
+            self.isotope_modeler.update_modification_var(seq_type=self.seq_type_combo.currentText())
+        
 
     @pyqtSlot()
     @error_handler
@@ -639,20 +629,43 @@ class RNACalculator(QMainWindow):
     def open_prime5_termini_config(self, *args, **kwargs):
         dialog = Prime5TerminiDialog(self)
         dialog.termini5_changed.connect(self.on_prime5_termini_changed)
+        dialog.termini5_changed.connect(lambda: self.update_termini_var_inUI(termini=5))
         dialog.termini5_changed.connect(lambda: self.update_termini_var_inRNAutil(termini=5))
+        dialog.termini5_changed.connect(lambda: self.update_termini_var_inIsotopeModeler(termini=5))
         dialog.exec_()
     
     @error_handler
     def open_prime3_termini_config(self, *args, **kwargs):
         dialog = Prime3TerminiDialog(self)
         dialog.termini3_changed.connect(self.on_prime3_termini_changed)
+        dialog.termini3_changed.connect(lambda: self.update_termini_var_inUI(termini=3))
         dialog.termini3_changed.connect(lambda: self.update_termini_var_inRNAutil(termini=3))
+        dialog.termini5_changed.connect(lambda: self.update_termini_var_inIsotopeModeler(termini=3))
+
         dialog.exec_()
 
     @pyqtSlot()
     @error_handler
     def update_termini_var_inRNAutil(self, termini: int, *args, **kwargs):
         rnautil.update_termini_manager(termini)
+
+    @pyqtSlot()
+    @error_handler
+    def update_termini_var_inIsotopeModeler(self, termini: int, *args, **kwargs):
+        if hasattr(self, 'isotope_modeler'):
+            self.isotope_modeler.update_termini_var(termini)
+    
+    @pyqtSlot()
+    @error_handler
+    def update_termini_var_inUI(self, termini: int, *args, **kwargs):
+        if termini == 5:
+            self.prime5_combo.clear()
+            prime5_names = rnautil.get_termini_info_ls(termini=5)
+            self.prime5_combo.addItems(prime5_names)
+        elif termini == 3:
+            self.prime3_combo.clear()
+            prime3_names = rnautil.get_termini_info_ls(termini=3)
+            self.prime3_combo.addItems(prime3_names)
 
     @error_handler
     def direct_print(self, *args, **kwargs):
@@ -813,7 +826,7 @@ class RNACalculator(QMainWindow):
             task_name = self.task_name_input.toPlainText()
             if task_name == self.task_name_input._placeholder_text:
                 task_name = ""  # 如果是占位符文本，则视为空
-            seq_str = self.seq_input.toPlainText().upper()  # 使用 toPlainText() 而不是 text()
+            seq_str = self.seq_input.toPlainText().strip().upper()  # 使用 toPlainText() 而不是 text()
             if not seq_str:
                 raise ValueError("Sequence input cannot be empty.")
             seq_type = self.seq_type_combo.currentText()
@@ -885,6 +898,7 @@ class RNACalculator(QMainWindow):
                                                                                      prec_mass, ion_mode, prec_c, 
                                                                                      seq_type, round_num=decimal_digits, 
                                                                                      sep=mysep)
+            # print(internal_str)
             # 计算结果（这里需要添加实际的计算逻辑）
             result1, result2, result3, result4, result5, result6, result7 = \
                 "", "", "", "", "", "", ""

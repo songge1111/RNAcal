@@ -10,7 +10,7 @@ import inspect
 import re
 
 from place_holder_textedit import PlaceholderTextEdit
-from configpath import mod_ini_path
+from configpath import rna_mod_ini_path, dna_mod_ini_path
 
 
 class ModificationConfigDialog(QDialog):
@@ -47,7 +47,6 @@ class ModificationConfigDialog(QDialog):
             self.setWindowTitle("Modification Configuration")
             self.resize(1500, 600)
             self.initUI()
-            self.load_data()
         except Exception as e:
             current_function = inspect.currentframe().f_code.co_name
             self.showError(f"Error in {current_function}: {str(e)}")
@@ -62,42 +61,58 @@ class ModificationConfigDialog(QDialog):
     @error_handler
     def initUI(self, *args, **kwargs):
         layout = QVBoxLayout(self)
-
-        # 创建表格
-        self.table = QTableWidget()
-        self.table.setColumnCount(9)
-        self.table.setHorizontalHeaderLabels(["Name", "Short Name", "Mod Type", "Site(s)", 
-                                              "Moiety", "Formula", "Mono Mass", 
-                                              "Average Mass", "MODOMICS Database ID"])
         
-        # 根据列标题长度调整列宽
-        header = self.table.horizontalHeader()
+        # 创建一个 QTabWidget
+        self.tab_widget = QTabWidget()
+        layout.addWidget(self.tab_widget)
+
+        # 创建 RNA Modification tab
+        self.rna_tab, self.rna_table, self.rna_add_button, \
+            self.rna_delete_button, self.rna_save_button = self.create_modification_tab()
+        self.tab_widget.addTab(self.rna_tab, "RNA Modification")
+        
+        # 创建 DNA Modification tab
+        self.dna_tab, self.dna_table, self.dna_add_button, \
+            self.dna_delete_button, self.dna_save_button = self.create_modification_tab()
+        self.tab_widget.addTab(self.dna_tab, "DNA Modification")
+
+        self.load_data(rna_mod_ini_path, self.rna_table)
+        self.load_data(dna_mod_ini_path, self.dna_table)
+
+    def create_modification_tab(self):
+        tab = QWidget()
+        layout = QVBoxLayout(tab)
+        table = QTableWidget()
+        table.setColumnCount(9)
+        table.setHorizontalHeaderLabels(["Name", "Short Name", "Mod Type", "Site(s)", 
+                                         "Moiety", "Formula", "Mono Mass", 
+                                         "Average Mass", "MODOMICS Database ID"])
+        header = table.horizontalHeader()
         header.setSectionResizeMode(QHeaderView.ResizeToContents)
         header.setStretchLastSection(True)
-        layout.addWidget(self.table)
+        layout.addWidget(table)
 
-        # 创建按钮
         button_layout = QHBoxLayout()
-        self.add_button = QPushButton("Add")
-        self.delete_button = QPushButton("Delete")
-        self.save_button = QPushButton("Save")
+        add_button = QPushButton("Add")
+        delete_button = QPushButton("Delete")
+        save_button = QPushButton("Save")
         
         button_layout.addStretch()
-        button_layout.addWidget(self.add_button)
-        button_layout.addWidget(self.delete_button)
-        button_layout.addWidget(self.save_button)
+        button_layout.addWidget(add_button)
+        button_layout.addWidget(delete_button)
+        button_layout.addWidget(save_button)
         button_layout.addStretch()
 
         layout.addLayout(button_layout)
 
-        # 连接按钮信号
-        self.add_button.clicked.connect(self.add_modification)
-        self.delete_button.clicked.connect(self.delete_modification)
-        self.save_button.clicked.connect(self.save_modifications)
-        
+        add_button.clicked.connect(lambda: self.add_modification(table))
+        delete_button.clicked.connect(lambda: self.delete_modification(table))
+        save_button.clicked.connect(lambda: self.save_modifications(table))
+
+        return tab, table, add_button, delete_button, save_button
 
     @error_handler
-    def load_data(self, *args, **kwargs):
+    def load_data(self, mod_ini_path, table, *args, **kwargs):
         # 从 modification.ini 文件加载数据到table里面
         with open(mod_ini_path, 'r') as file:
             lines = file.readlines()
@@ -114,38 +129,53 @@ class ModificationConfigDialog(QDialog):
                 short_name = name_parts[1]
                 values = [name, short_name] + values[1:]
                 # 将分割后的值添加到表格中
-                self.add_row_to_table(values)
+                self.add_row_to_table(values, table)
 
     @error_handler
-    def add_row_to_table(self, values, *args, **kwargs):
-        row = self.table.rowCount()
-        self.table.insertRow(row)
-        for col, value in enumerate(values):
-            item = QTableWidgetItem(value)
-            self.table.setItem(row, col, item)
+    def add_row_to_table(self, values, table, *args, **kwargs):
+        try:
+            if not isinstance(table, QTableWidget):
+                raise TypeError("table 参数必须是 QTableWidget 类型")
+            
+            row = table.rowCount()
+            table.insertRow(row)
+            for col, value in enumerate(values):
+                item = QTableWidgetItem(str(value))  # 确保值被转换为字符串
+                table.setItem(row, col, item)
+        except Exception as e:
+            QMessageBox.critical(self, "错误", f"添加行时发生错误: {str(e)}")
+            # 如果发生错误，删除可能部分添加的行
+            # if isinstance(table, QTableWidget) and table.rowCount() > row:
+            #     table.removeRow(row)
 
     @error_handler
-    def add_modification(self, *args, **kwargs):
+    def add_modification(self, table, *args, **kwargs):
         dialog = AddModificationDialog(self)
         if dialog.exec_():
             values = dialog.get_values()
-            self.add_row_to_table(values)
+            self.add_row_to_table(values, table)
             self.setWindowTitle("Modification Configuration * (Unsaved Edit)")
 
     @error_handler
-    def delete_modification(self, *args, **kwargs):
-        current_row = self.table.currentRow()
+    def delete_modification(self, table, *args, **kwargs):
+        current_row = table.currentRow()
         if current_row >= 0:
             reply = QMessageBox.question(self, 'Delete Confirmation', 
                                          "Are you sure to delete this item?",
                                          QMessageBox.Yes | QMessageBox.Cancel, 
                                          QMessageBox.Cancel)
             if reply == QMessageBox.Yes:
-                self.table.removeRow(current_row)
+                table.removeRow(current_row)
                 self.setWindowTitle("Modification Configuration * (Unsaved Edit)")
 
     @error_handler
-    def save_modifications(self, *args, **kwargs):
+    def save_modifications(self, table, *args, **kwargs):
+        # 判断当前tab是RNA还是DNA tab
+        current_tab = self.tab_widget.currentWidget()
+        mod_ini_path = rna_mod_ini_path
+        if current_tab == self.dna_tab:
+            mod_ini_path = dna_mod_ini_path
+        
         reply = QMessageBox.question(self, 'Save Confirmation', 
                                      "Are you sure to save this edit?",
                                      QMessageBox.Yes | QMessageBox.Cancel, 
@@ -153,8 +183,8 @@ class ModificationConfigDialog(QDialog):
         if reply == QMessageBox.Yes:
             # 保存到 modification.ini 文件
             modifications = []
-            for row in range(self.table.rowCount()):
-                values = [self.table.item(row, col).text() for col in range(self.table.columnCount())]
+            for row in range(table.rowCount()):
+                values = [table.item(row, col).text() for col in range(table.columnCount())]
                 values[0] = f"[{values[0]}][{values[1]}]"  # 合并第一、二个值并加上方括号
                 values.pop(1)  # 删除原来的第二个值
                 mod = '\t'.join(values)
@@ -176,7 +206,7 @@ class ModificationConfigDialog(QDialog):
                 f.write("# MonoMass: mono mass of a certain modification.\n")
                 f.write("# AverageMass: averate mass of a certain modification.\n")
                 f.write("# Formula: eg.C(+1)H(+2), C(-1)H(-2), the element symbol should be followed by a parenthesis, and the number of atoms is written inside the parenthesis.\n")
-                f.write("# MODOMICSDatabaseID: If a certain modification is not present in the modomics database, record this value as -1.\n")
+                f.write("# MODOMICSDatabaseID: If a certain modification is not present in the modomics database and is an DNA modification, record this value as -1.\n")
                 f.write("#                     This value is intended to verify the convenience of accessing the MODOMICS database.\n\n")
 
                 for i, mod in enumerate(modifications, 1):
@@ -222,13 +252,13 @@ class AddModificationDialog(QDialog):
         self.short_name_edit = PlaceholderTextEdit(placeholderText="Enter short name")
         self.mod_type_combo = QComboBox()
         self.mod_type_combo.addItems(["NORMAL", "Oligo 5-term", "Oligo 3-term", "RNA 5-term", "RNA 3-term"])
-        self.site_edit = PlaceholderTextEdit(placeholderText="Enter site(s), A/U/C/G,... in RNA_residues.ini")
+        self.site_edit = PlaceholderTextEdit(placeholderText="Enter site(s), A/U/C/G,... in RNA_residues.ini, A/T/C/G,... in DNA_residues.ini")
         self.moiety_combo = QComboBox()
         self.moiety_combo.addItems(["base", "ribose", "phosphate", "no"])
         self.formula_edit = PlaceholderTextEdit(placeholderText="Enter formula, e.g., C(1)H(1), C(1)H(-1). The element number should be enclosed in a pair of parentheses.")
         self.mono_mass_edit = PlaceholderTextEdit(placeholderText="Enter mono mass")
         self.average_mass_edit = PlaceholderTextEdit(placeholderText="Enter average mass")
-        self.modomics_id_edit = PlaceholderTextEdit(placeholderText="Enter MODOMICS Database ID, If the certain modification doesn't have one, enter '-1'.")
+        self.modomics_id_edit = PlaceholderTextEdit(placeholderText="Enter MODOMICS Database ID, If the certain modification doesn't have one or is an DNA modification, enter '-1'.")
 
         for edit in [self.name_edit, self.short_name_edit, self.site_edit, 
                      self.formula_edit, self.mono_mass_edit, self.average_mass_edit, 

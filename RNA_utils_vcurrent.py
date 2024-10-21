@@ -14,7 +14,7 @@ from typing import Dict, Optional
 from functools import wraps
 from PyQt5.QtWidgets import (QMessageBox)
 
-from configpath import (mod_ini_path, prime5_termini_ini_path, prime3_termini_ini_path, 
+from configpath import (rna_mod_ini_path, dna_mod_ini_path, prime5_termini_ini_path, prime3_termini_ini_path, 
                     losstype_ini_path, BASE_DIR, rna_residue_ini_path, dna_residue_ini_path)
 
 
@@ -232,7 +232,7 @@ def read_prime3_ini(file_path: str) -> Dict[str, TerminiGroup]:
 """
 
 
-def parse_formula(formula_string):
+def parse_formula(formula_string) -> Dict[str, int]:
     """
     解析化学式到字典，支持读取有无括号的分子式，支持读取元素数目为正数或者是负数的分子式。
     注意不能解析结构式
@@ -790,6 +790,8 @@ class NucleicAcidTermini:
 
 
 def load_termini(file_path: str, termini):
+    """返回所有termini的short name的list，需要输入termini file_path, 
+    termini: 5 (prime5的termini) or 3 (prime3的termini)"""
     with open(file_path, 'r') as file:
         lines = file.readlines()
     
@@ -877,10 +879,35 @@ class TerminiManager:
         elif termini == 3:
             return self.rna_n14_idx2termini3_d.get(idx)
         
-        
+
 def update_termini_manager(termini):
     # 实际上没有实现根据termini重新加载的功能。一端termini有修改，会全部加载
     TerminiManager().reset()  # 重新创建单例实例
+
+
+def get_termini_info_ls(termini):
+    if termini == 5:
+        inipath = prime5_termini_ini_path
+    elif termini == 3:
+        inipath = prime3_termini_ini_path
+    else:
+        raise ValueError("termini must be either 5 or 3")
+
+    short_names = []
+    with open(inipath, 'r') as file:
+        for line in file:
+            if line.strip() and line.startswith('T'):
+                full_name = line.split('=')[1].split('|')[0]
+                if '[' in full_name and ']' in full_name:
+                    outer_name, inner_name = full_name.split('[')
+                    inner_name = inner_name.strip(']')
+                    short_name = outer_name if len(outer_name) < len(inner_name) else inner_name
+                else:
+                    short_name = full_name
+                short_names.append(short_name.strip())
+
+    return short_names
+
 
 class Sequence:
     def __init__(self, sequence_str: str, termini5: str, termini3: str, 
@@ -1271,20 +1298,56 @@ def read_modification_ini(file_path: str) -> Dict[str, Modification]:
 RNA修饰字典
 一些常用的质量写成了全局变量
 """
-rna_modn14_d = read_modification_ini(mod_ini_path)
+rna_modn14_d = read_modification_ini(rna_mod_ini_path)
 rna_modn14_mass_d = {short_name: mod.mono_mass for short_name, mod in rna_modn14_d.items()}
 rna_modn14_formu_d = {short_name: mod.formula for short_name, mod in rna_modn14_d.items()}
 rna_modn14_isbase_d = {short_name: len(mod.moiety) == 1 and Moiety.BASE in mod.moiety for short_name, mod in rna_modn14_d.items()}
+
+dna_modn14_d = read_modification_ini(dna_mod_ini_path)
+dna_modn14_mass_d = {short_name: mod.mono_mass for short_name, mod in dna_modn14_d.items()}
+dna_modn14_formu_d = {short_name: mod.formula for short_name, mod in dna_modn14_d.items()}
+dna_modn14_isbase_d = {short_name: len(mod.moiety) == 1 and Moiety.BASE in mod.moiety for short_name, mod in dna_modn14_d.items()}
+
+def get_modn14_d(seq_type='RNA'):
+    if seq_type.upper() == 'RNA':
+        return rna_modn14_d
+    elif seq_type.upper() == 'DNA':
+        return dna_modn14_d
+    
+def get_modn14_mass_d(seq_type='RNA'):
+    if seq_type.upper() == 'RNA':
+        return rna_modn14_mass_d
+    elif seq_type.upper() == 'DNA':
+        return dna_modn14_mass_d
+    
+def get_modn14_formu_d(seq_type='RNA'):
+    if seq_type.upper() == 'RNA':
+        return rna_modn14_formu_d
+    elif seq_type.upper() == 'DNA':
+        return dna_modn14_formu_d
+
+def get_modn14_isbase_d(seq_type='RNA'):
+    if seq_type.upper() == 'RNA':
+        return rna_modn14_isbase_d
+    elif seq_type.upper() == 'DNA':
+        return dna_modn14_isbase_d
 
 # 在Python中,可以在文件顶部直接定义全局变量,无需使用global关键字
 # 但在函数内部定义或修改全局变量时,需要使用global关键字
 # 这里我们假设rna_modn14_d已在文件顶部定义,所以这里使用global是正确的
 def update_modification_dicts():
+        
     global rna_modn14_d, rna_modn14_mass_d, rna_modn14_formu_d, rna_modn14_isbase_d
-    rna_modn14_d = read_modification_ini(mod_ini_path)
+    rna_modn14_d = read_modification_ini(rna_mod_ini_path)
     rna_modn14_mass_d = {short_name: mod.mono_mass for short_name, mod in rna_modn14_d.items()}
     rna_modn14_formu_d = {short_name: mod.formula for short_name, mod in rna_modn14_d.items()}
     rna_modn14_isbase_d = {short_name: len(mod.moiety) == 1 and Moiety.BASE in mod.moiety for short_name, mod in rna_modn14_d.items()}
+
+    global dna_modn14_d, dna_modn14_mass_d, dna_modn14_formu_d, dna_modn14_isbase_d
+    dna_modn14_d = read_modification_ini(rna_mod_ini_path)
+    dna_modn14_mass_d = {short_name: mod.mono_mass for short_name, mod in dna_modn14_d.items()}
+    dna_modn14_formu_d = {short_name: mod.formula for short_name, mod in dna_modn14_d.items()}
+    dna_modn14_isbase_d = {short_name: len(mod.moiety) == 1 and Moiety.BASE in mod.moiety for short_name, mod in dna_modn14_d.items()}
 
 def update_modifications():
     update_modification_dicts()
@@ -1300,12 +1363,46 @@ def update_modifications():
 # 需要注意的是,如果我们在函数内部使用global关键字声明一个变量,但这个变量在全局作用域中还不存在,Python会在全局作用域中创建这个变量。
 # 总之,在一个.py文件中多次使用global声明同一个变量时,它们确实只有一个引用,都指向同一个全局变量。
 
-dna_modn14_mass_d = {'m6A': 14.01565, 'm1A':14.01565,
-                'm1G':14.01565, 'm2G':14.01565}
-dna_modn14_d = {'m6A': 'C(1)H(2)', 'm1A':'C(1)H(2)',
-                'm1G':'C(1)H(2)', 'm2G':'C(1)H(2)'}
+# dna_modn14_mass_d = {'m6A': 14.01565, 'm1A':14.01565,
+#                 'm1G':14.01565, 'm2G':14.01565}
+# dna_modn14_d = {'m6A': 'C(1)H(2)', 'm1A':'C(1)H(2)',
+#                 'm1G':'C(1)H(2)', 'm2G':'C(1)H(2)'}
 rna_modn15_d = {}
 dna_mod15_d = {}
+
+import os
+
+@error_handler
+def load_modifications(seq_type: str='RNA', *args, **kwargs):
+    """返回modification的信息列表，用于显示modification信息，比如在UI上显示所有可选的modification
+    seq_type: str, 'DNA', or 'RNA'
+    """
+    mod_ini_path = rna_mod_ini_path
+    if seq_type == 'DNA':
+        mod_ini_path = dna_mod_ini_path
+    # 加载modification到界面上的mod提示窗口中
+    modifications = []
+    
+    if not os.path.exists(mod_ini_path):
+        print(f"Error: Can not find '{mod_ini_path}'")
+    else:
+        with open(mod_ini_path, 'r') as file:
+            lines = file.readlines()
+    
+    for line in lines:
+        if line.lower().startswith('name'):
+            values = line.strip().split('=')[1].split('\t')
+            name_parts = values[0].strip('[]').split('][')
+            short_name = name_parts[1]
+            name = name_parts[0]
+            sites = values[2]
+            formula = values[4]
+            mono_mass = values[5]
+            modifications.append(f"{short_name} [{name}]      [{sites}]  [{formula}]  [{float(mono_mass):.4f}]")
+    
+    return modifications
+
+
 PROTON_MASS = 1.0072766
 ELECTRON_MASS = 0.0005486  # electron mass
 mono_mass_h2o = mono_molecular_mass_calculator("H2O")
@@ -1322,6 +1419,7 @@ mono_mass_c12h20n5o13p3 = mono_molecular_mass_calculator('C12H20N5O13P3')
 mono_mass_c13h22n5o13p3 = mono_molecular_mass_calculator('C13H22N5O13P3')
 
 config = {'ppm_ms2': 20.0}
+
 
 
 """
@@ -2005,7 +2103,6 @@ def cal_oligo_mass_ls(oligo_seq: Sequence, prime5, prime3, mod_d, seq_type='RNA'
     :param seq_type: 'RNA' or 'DNA', 默认是RNA分子
     :return:
     """
-    # nt2masses = {}
     oligo_mass_ls = []
     if seq_type == 'RNA':
         # nt2masses = {'A': 329.05252,
@@ -2025,15 +2122,17 @@ def cal_oligo_mass_ls(oligo_seq: Sequence, prime5, prime3, mod_d, seq_type='RNA'
         oligo_mass_ls = [ResidueManager().dna_n14_idx2residue_d[i].monomass for i in oligo_seq.sequence]
     # 加上修饰的质量
     # 处理位置索引为-1和oligolen的修饰，也就是prime5和prime3的修饰
+    modn14_mass_d = get_modn14_mass_d(seq_type)
+    
     if -1 in mod_d:
-        oligo_mass_ls[0] += rna_modn14_mass_d[mod_d[-1]]
+        oligo_mass_ls[0] += modn14_mass_d[mod_d[-1]]
     if len(oligo_seq.sequence) in mod_d:
-        oligo_mass_ls[-1] += rna_modn14_mass_d[mod_d[len(oligo_seq.sequence)]]
+        oligo_mass_ls[-1] += modn14_mass_d[mod_d[len(oligo_seq.sequence)]]
 
     # 处理其他位置的修饰
     for i, m in enumerate(oligo_mass_ls):
         if i in mod_d:
-            oligo_mass_ls[i] += rna_modn14_mass_d[mod_d[i]]
+            oligo_mass_ls[i] += modn14_mass_d[mod_d[i]]
     
     oligo_mass_ls[0] += oligo_seq.get_termini5_monomass()
     oligo_mass_ls[-1] += oligo_seq.get_termini3_monomass()
@@ -2776,10 +2875,11 @@ def generate_sequencing_fragments_with_base_loss(sequencing_fragments, oligo_seq
                 seqionnt = oligo_seq.sequence[-i-1:]  # 在计算sequencing_ions的时候，已经将prime3的离子mz列表从小到大排序了
                 # 获取目标范围内的修饰
                 # target_mod_d = {site: mod for site, mod in mod_d.items() if  oligo_seq.get_len()-(i+1) <= site < oligo_seq.get_len()}
+                # target_seqstr_ls = [(n14_id2residue_d[nt].name, ii) for ii,nt in enumerate(oligo_seq.sequence) if oligo_seq.get_len()-(i+1) <= ii < oligo_seq.get_len()]
                 target_seqstr_ls = [(n14_id2residue_d[nt].name, ii) for ii,nt in enumerate(oligo_seq.sequence) if oligo_seq.get_len()-(i+1) <= ii < oligo_seq.get_len()]
             
-            target_seqmodstr_ls = ['_'.join([s, mod_d[ii]]) for s,ii in target_seqstr_ls if ii in mod_d]
-
+            target_seqmodstr_ls = [[s, mod_d[ii] if ii in mod_d else ""] for s,ii in target_seqstr_ls]
+            target_seqmodstr_ls = ['_'.join([s, modstr]) if modstr else s for (s, modstr) in target_seqmodstr_ls]
             for sl in seqlosses:
 
                 # new_match_idt.main_neutral_mass = match_idt.main_neutral_mass
@@ -2964,13 +3064,14 @@ def generate_prime5_prime3_masses(oligo_seq: Sequence, prime5, prime3, mod_d, se
         id2basemass_d = ResidueManager().dna_n14_idx2basemass_d
     
     seq_len = len(oligo_seq.sequence)
-    
+    modn14_mass_d = get_modn14_mass_d(seq_type)
+    modn14_isbase_d = get_modn14_isbase_d(seq_type)
     # 获取修饰质量字典
     modonbase_mass_d = {}
     for idx, mod_name in mod_d.items():
         if idx >= 0 and idx < seq_len:  # 确保索引在有效范围内
-            if rna_modn14_isbase_d[mod_name]:
-                modonbase_mass_d[idx] = rna_modn14_mass_d[mod_name]
+            if modn14_isbase_d[mod_name]:
+                modonbase_mass_d[idx] = modn14_mass_d[mod_name]
     # 补齐modonbase_mass_d的索引从0到seq_len-1
     for i in range(seq_len):
         if i not in modonbase_mass_d:

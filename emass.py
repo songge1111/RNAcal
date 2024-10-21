@@ -2,6 +2,8 @@
 # -*- coding: UTF-8 -*-
 
 import re
+from typing import List
+from configpath import isotope_dat_path
 
 
 def parse_formula(formula_string):
@@ -28,14 +30,21 @@ class Peak:
     def __init__(self, _mass=0.0, _rel_area=0.0):
         self.mass = _mass
         self.rel_area = _rel_area
-        
+
+
+def cal_relative_result(result: List[Peak]):
+    max_rel_area = max(result, key=lambda peak: peak.rel_area).rel_area
+    relative_result = [Peak(peak.mass, (peak.rel_area/max_rel_area)*100) for peak in result]
+    return relative_result
+
         
 class EMass:    
     ELECTRON_MASS = 0.00054858
     PROTON_MASS = 1.00727647
     DUMMY_MASS = -10000000
+    limit = 1e-30
     
-    def __init__(self, filepath="ISOTOPE_new.DAT"):
+    def __init__(self, filepath=isotope_dat_path):
         self.__elem_map = {}          #element map, map from element abbrevation to index in element list
         self.__elem_list = []         # list of list of peak 
         self.__filepath = filepath
@@ -77,13 +86,15 @@ class EMass:
                     else:
                         state = 0
                         
-    def calculate(self, formula, limit=0, charge=0):
+    def calculate(self, formula, limit=limit, charge=0):
         # parser = Parser(self.__elem_map)
         # fm = parser.parse(formula)
         # 这里使用了自己的parser
         fm = parse_formula(formula)
         result = self.__calculate(fm, limit, charge)
-        return result
+        rel_result = cal_relative_result(result)
+
+        return result, rel_result
     
     def get_elem_map(self):
         return self.__elem_map
@@ -91,7 +102,7 @@ class EMass:
     def get_elem_list(self):
         return self.__elem_list
         
-    def __calculate(self, fm, limit=0, charge=0):
+    def __calculate(self, fm, limit=limit, charge=0):
         result = []
         
         # init result
@@ -130,10 +141,8 @@ class EMass:
             #     p.mass = p.mass / (0 - charge) + EMass.ELECTRON_MASS
 
             # proton 版本
-            if charge > 0:
-                p.mass = (p.mass + EMass.PROTON_MASS*charge) / charge
-            elif charge < 0:
-                p.mass = (p.mass - EMass.PROTON_MASS*charge) / charge
+            charge_abs = abs(charge)
+            p.mass = (p.mass + EMass.PROTON_MASS * charge) / charge_abs
         return result
     
     
