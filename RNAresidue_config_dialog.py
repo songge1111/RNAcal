@@ -48,7 +48,8 @@ class RNAResidueConfigDialog(QDialog):
         # 创建表格
         self.table = QTableWidget()
         self.table.setColumnCount(5)
-        self.table.setHorizontalHeaderLabels(["Name", "Chemical Formula", "Mass"])
+        self.table.setHorizontalHeaderLabels(["Name", "Chemical Formula", "Mass", 
+                                              "Neutral Base Formula", "Neutral Base Monomass"])
         # 根据列标题长度调整列宽
         header = self.table.horizontalHeader()
         header.setSectionResizeMode(QHeaderView.ResizeToContents)
