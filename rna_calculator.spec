@@ -23,16 +23,24 @@ PROJ_PATH = os.path.dirname(os.path.abspath(SPEC))
 added_files = [
     ('configfiles/dna_residue.ini', 'configfiles'),
     ('configfiles/rna_residue.ini', 'configfiles'),
-    ('configfiles/modification.ini', 'configfiles'),
+    ('configfiles/rna_modification.ini', 'configfiles'),
+    ('configfiles/dna_modification.ini', 'configfiles'),
     ('configfiles/losstype_vcurrent.ini', 'configfiles'),
     ('configfiles/prime5_termini.ini', 'configfiles'),
     ('configfiles/prime3_termini.ini', 'configfiles'),
-    ('icons/RNAcal_icon2.png', 'icons'),
+    ('configfiles/isotope_new.DAT', 'configfiles'),
+    ('configfiles/aa.ini', 'configfiles'),
+    ('configfiles/element.ini', 'configfiles'),
+
+    ('configfiles/manual.md', 'configfiles'),
+
+    ('icons/RNAcal.png', 'icons'),
+    ('images', 'images'),
 ]
 
 a = Analysis(
              ['main.py'],
-             pathex=[PROJ_PATH],
+             pathex=[PROJ_PATH, os.path.join(PROJ_PATH, 'scripts')],
              binaries=[],
              datas=added_files,
              hiddenimports=[],
@@ -52,7 +60,7 @@ exe = EXE(
     a.scripts,
     [],
     exclude_binaries=True,
-    name='RNAcal_v2',
+    name='RNAcalulator',
     debug=False,
     bootloader_ignore_signals=False,
     strip=False,
@@ -69,16 +77,16 @@ app = BUNDLE(
     a.binaries,
     a.zipfiles,
     a.datas,
-    name='RNAcal_v2.app',
-    icon='/Users/songge/RNA/RNAcalculator/icons/RNAcal_icon2.png',
+    name='RNAcal 1.2.8.app',
+    icon='/Users/songge/RNA/RNAcalculator/icons/RNAcal.png',
     bundle_identifier=None,
     info_plist={
         'CFBundleName': 'RNAcalulator',
         'CFBundleDisplayName': 'RNAcal',
         'CFBundleGetInfoString': "Your App Description",
         'CFBundleIdentifier': "com.nibs.donglab.RNAcal",
-        'CFBundleVersion': "1.1.0",
-        'CFBundleShortVersionString': "1.1.0",
+        'CFBundleVersion': "1.2.8",
+        'CFBundleShortVersionString': "1.2.8",
         'NSHumanReadableCopyright': u"Copyright © 2024, NIBS Meng-Qiu Dong Lab, All Rights Reserved",
         'NSHighResolutionCapable': 'True'
     },
