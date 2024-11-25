@@ -142,7 +142,11 @@ class EMass:
 
             # proton 版本
             charge_abs = abs(charge)
-            p.mass = (p.mass + EMass.PROTON_MASS * charge) / charge_abs
+            if charge_abs == 0:
+                p.mass = p.mass
+            else:
+                p.mass = (p.mass + EMass.PROTON_MASS * charge) / charge_abs
+
         return result
     
     

@@ -45,8 +45,11 @@ class ModificationConfigDialog(QDialog):
         try:
             super().__init__(parent)
             self.setWindowTitle("Modification Configuration")
+            self.setWindowFlags(self.windowFlags() & ~Qt.WindowContextHelpButtonHint | Qt.WindowMinMaxButtonsHint)
+            self.setWindowModality(Qt.NonModal)  # 设置为非模态
             self.resize(1500, 600)
             self.initUI()
+            
         except Exception as e:
             current_function = inspect.currentframe().f_code.co_name
             self.showError(f"Error in {current_function}: {str(e)}")
@@ -151,10 +154,20 @@ class ModificationConfigDialog(QDialog):
     @error_handler
     def add_modification(self, table, *args, **kwargs):
         dialog = AddModificationDialog(self)
-        if dialog.exec_():
-            values = dialog.get_values()
-            self.add_row_to_table(values, table)
-            self.setWindowTitle("Modification Configuration * (Unsaved Edit)")
+        dialog.setWindowModality(Qt.NonModal)  # 设置为非模态
+        dialog.show()  # 显示对话框
+        dialog.data_ready.connect(lambda values: self.add_new_modification(table, values))
+
+        # if dialog.exec_():
+        #     values = dialog.get_values()
+        #     self.add_row_to_table(values, table)
+        #     self.setWindowTitle("Modification Configuration * (Unsaved Edit)")
+
+    @error_handler
+    def add_new_modification(self, table, values):
+        self.add_row_to_table(values, table)
+        self.setWindowTitle("Modification Configuration * (Unsaved Edit)")
+
 
     @error_handler
     def delete_modification(self, table, *args, **kwargs):
@@ -218,6 +231,9 @@ class ModificationConfigDialog(QDialog):
 
 
 class AddModificationDialog(QDialog):
+
+    data_ready = pyqtSignal(list)
+
     def error_handler(func):
         @wraps(func)
         def wrapper(self, *args, **kwargs):
@@ -287,8 +303,15 @@ class AddModificationDialog(QDialog):
         # 创建按钮
         button_box = QDialogButtonBox(QDialogButtonBox.Ok | QDialogButtonBox.Cancel)
         button_box.accepted.connect(self.validate_and_accept)
-        button_box.rejected.connect(self.reject)
+        button_box.rejected.connect(self.close)  
         layout.addWidget(button_box)
+
+        # button_box.rejected.connect(self.reject) 和 button_box.rejected.connect(self.close) 的区别:
+        # 1. self.reject(): 这是QDialog的标准方法。它会关闭对话框并设置结果为Rejected。
+        #    通常用于模态对话框，可以通过检查对话框的返回值来确定用户是否取消了操作。
+        # 2. self.close(): 这只是简单地关闭窗口，不设置任何结果。
+        #    对于非模态对话框或者不需要返回值的情况，使用close()可能更合适。
+        # 在这里，使用reject()更合适，因为它明确表示用户取消了操作。
 
     @error_handler
     def validate_and_accept(self, *args, **kwargs):
@@ -300,6 +323,9 @@ class AddModificationDialog(QDialog):
         mono_mass = self.mono_mass_edit.toPlainText()
         average_mass = self.average_mass_edit.toPlainText()
         modomics_id = self.modomics_id_edit.toPlainText()
+
+        if modomics_id == self.modomics_id_edit._placeholder_text or (not modomics_id):
+            modomics_id = '-1'
 
         error_messages = []
 
@@ -333,23 +359,37 @@ class AddModificationDialog(QDialog):
             error_messages.append("Mono Mass and Average Mass must be numbers.")
 
         if not (modomics_id == '-1' or modomics_id.isdigit()):
-            error_messages.append("MODOMICS Database ID must be -1 or a positive integer.")
+            error_messages.append("Default -1. MODOMICS Database ID must be -1 or a positive integer.")
 
         if error_messages:
             QMessageBox.warning(self, "Validation Error", "\n".join(error_messages))
         else:
-            self.accept()
+            # self.accept()
+            values = self.get_values()
+            self.data_ready.emit(values)  # 发送数据
+            self.close()  # 关闭窗口
 
     @error_handler
     def get_values(self, *args, **kwargs):
+        name = self.name_edit.toPlainText()
+        short_name = self.short_name_edit.toPlainText()
+        site = self.site_edit.toPlainText()
+        formula = self.formula_edit.toPlainText()
+        mono_mass = self.mono_mass_edit.toPlainText()
+        average_mass = self.average_mass_edit.toPlainText()
+        modomics_id = self.modomics_id_edit.toPlainText()
+
+        if modomics_id == self.modomics_id_edit._placeholder_text or (not modomics_id):
+            modomics_id = '-1'
+
         return [
-            self.name_edit.toPlainText(),
-            self.short_name_edit.toPlainText(),
+            name,
+            short_name,
             self.mod_type_combo.currentText(),
-            self.site_edit.toPlainText(),
+            site,
             self.moiety_combo.currentText(),
-            self.formula_edit.toPlainText(),
-            self.mono_mass_edit.toPlainText(),
-            self.average_mass_edit.toPlainText(),
-            self.modomics_id_edit.toPlainText()
+            formula,
+            mono_mass,
+            average_mass,
+            modomics_id
         ]

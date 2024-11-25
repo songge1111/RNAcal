@@ -6,7 +6,8 @@ import os
 # 或者在函数内使用 'global' 关键字声明
 global BASE_DIR, rna_mod_ini_path, dna_mod_ini_path, aa_ini_path, element_ini_path, losstype_ini_path, \
     prime5_termini_ini_path, prime3_termini_ini_path, dna_residue_ini_path, \
-    rna_residue_ini_path, manual_path, isotope_dat_path, image_path
+    rna_residue_ini_path, manual_path, isotope_dat_path, image_path, \
+    isotope_modeler_setting_json_path
 
 # 设置基础目录
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
@@ -27,3 +28,4 @@ icon_path = os.path.join(BASE_DIR, 'icons', 'RNAcal.png')
 image_path = os.path.join(BASE_DIR, 'images')
 
 isotope_dat_path = os.path.join(BASE_DIR, 'configfiles', 'ISOTOPE_new.DAT')
+isotope_modeler_setting_json_path = os.path.join(BASE_DIR, 'jsonfiles', 'isotope_modeler_settings.json')

@@ -6,10 +6,12 @@ def batch_process_sequences(sequence_list, output_file, prime5, prime3, mod_d, p
     with open(output_file, 'w', newline='') as csvfile:
         csv_writer = csv.writer(csvfile, quoting=csv.QUOTE_MINIMAL)
         all_precursor_peaks = []
-        all_precursor_peaks.extend([f"Seq{mysep}Ion Type{mysep}Charge{mysep}MZ{mysep}Formula{mysep}Formula Style1"])
+        all_precursor_peaks.extend([f"Seq{mysep}Ion Type{mysep}Charge{mysep}Mono MZ{mysep}Highest MZ{mysep}Formula{mysep}Formula Style1"])
         for seq in sequence_list:
+            # (self, sequence_str: str, termini5: str, termini3: str, 
+                #  seq_type: str, error_callback=None):
             precursor_peaks = rnautil.get_precursor_peaks_str(
-                seq, prime5, prime3, mod_d, len(seq), ion_mode, adduct=adduct,
+                rnautil.Sequence(seq, prime5, prime3, seq_type='RNA'), prime5, prime3, mod_d, len(seq), ion_mode, adduct=adduct,
                 seq_type=seq_type, round_num=decimal_digits, sep=mysep
             )
             precursor_peaks_lines = precursor_peaks.strip().split('\n')
@@ -24,34 +26,13 @@ def batch_process_sequences(sequence_list, output_file, prime5, prime3, mod_d, p
     print(f"批处理完成，结果已保存到 {output_file}")
 
 def main():
-    # 使用示例
     sequence_list = [
-        'ACAGUGGAGGCAUUGACUGGAAG',
-        'ACAGUGGAGGCAUUGGCUGGAAG',
-        'ACAGUGGAGGCAGUGACUGGAAG',
-        'ACAGUGGAGGCAGUGGCUGGAAG',
-        'ACAGUGGAGGGAUUGACUGGAAG',
-        'ACAGUGGAGGGAUUGGCUGGAAG',
-        'ACAGUGGAGGGAGUGACUGGAAG',
-        'ACAGUGGAGGGAGUGGCUGGAAG',
-        'ACAGUGGCGGCAUUGACUGGAAG',
-        'ACAGUGGCGGCAUUGGCUGGAAG',
-        'ACAGUGGCGGCAGUGACUGGAAG',
-        'ACAGUGGCGGCAGUGGCUGGAAG',
-        'ACAGUGGCGGGAUUGACUGGAAG',
-        'ACAGUGGCGGGAUUGGCUGGAAG',
-        'ACAGUGGCGGGAGUGACUGGAAG',
-        'ACAGUGGCGGGAGUGGCUGGAAG',
-        'ACAGUGGUGGCAUUGACUGGAAG',
-        'ACAGUGGUGGCAUUGGCUGGAAG',
-        'ACAGUGGUGGCAGUGACUGGAAG',
-        'ACAGUGGUGGCAGUGGCUGGAAG',
-        'ACAGUGGUGGGAUUGACUGGAAG',
-        'ACAGUGGUGGGAUUGGCUGGAAG',
-        'ACAGUGGUGGGAGUGACUGGAAG',
-        'ACAGUGGUGGGAGUGGCUGGAAG'
-    ]  # 这里替换为您的实际序列列表
-    output_file = "test1-4sites_precursor_peaks_results.csv"
+        'UAUAUGCAAGUCCGGCCAGAC', 
+        'UAUAUGCAAGUCCGGCCACAC', 
+        'UGUAUGCAAGUCCGGCCAGAC', 
+        'UGUAUGCAAGUCCGGCCACAC'
+    ]
+    output_file = "sg-STD2-2sites_precursor_peaks_results.csv"
 
     # 这里需要根据实际情况设置其他参数
     prime5 = "OH"

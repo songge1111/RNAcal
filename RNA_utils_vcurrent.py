@@ -16,6 +16,7 @@ from PyQt5.QtWidgets import (QMessageBox)
 
 from configpath import (rna_mod_ini_path, dna_mod_ini_path, prime5_termini_ini_path, prime3_termini_ini_path, 
                     losstype_ini_path, BASE_DIR, rna_residue_ini_path, dna_residue_ini_path)
+import emass
 
 
 """
@@ -97,7 +98,7 @@ def read_ele_ini(path):
     return ele_d
 
 
-def read_losstype_ini(file_path):
+def read_losstype_ini(file_path) -> List[MatchIdentity]:
     """
     iontype=mainseqtype,mainname,mainnutralformula,maincharge,mainionmode|lossseqtype,lossionmode:lossname,lossnutralformula,losscharge,lossnum,lossionmass;lossname1,lossnutralformula1,losscharge1,lossnum1,lossionmass1\n
     :param file_path:
@@ -161,6 +162,32 @@ def read_losstype_ini(file_path):
     # 返回所有的MatchIdentity对象
     return match_identities
 
+
+class LossTypeManager:
+    _instance = None  # 用于存储唯一实例
+    def __new__(cls):
+        if cls._instance is None:
+            # 如果实例不存在，创建一个新实例
+            cls._instance = super().__new__(cls)
+            # 初始化实例属性
+            cls._instance.losstype_ls = read_losstype_ini(losstype_ini_path)  # List[MatchIdentity]
+            
+        return cls._instance  # 返回唯一实例
+    
+    def initialize(self):
+        self.losstype_ls = read_losstype_ini(losstype_ini_path)
+        
+    @classmethod
+    def reset(cls):
+        if cls._instance is not None:
+            del cls._instance
+        cls._instance = None
+        cls._instance = cls()
+        cls._instance.initialize()
+
+
+def update_peak_losses():
+    LossTypeManager().reset()
 
 class Termini(Enum):
     PRIME5 = 5
@@ -1344,10 +1371,11 @@ def update_modification_dicts():
     rna_modn14_isbase_d = {short_name: len(mod.moiety) == 1 and Moiety.BASE in mod.moiety for short_name, mod in rna_modn14_d.items()}
 
     global dna_modn14_d, dna_modn14_mass_d, dna_modn14_formu_d, dna_modn14_isbase_d
-    dna_modn14_d = read_modification_ini(rna_mod_ini_path)
+    dna_modn14_d = read_modification_ini(dna_mod_ini_path)
     dna_modn14_mass_d = {short_name: mod.mono_mass for short_name, mod in dna_modn14_d.items()}
     dna_modn14_formu_d = {short_name: mod.formula for short_name, mod in dna_modn14_d.items()}
     dna_modn14_isbase_d = {short_name: len(mod.moiety) == 1 and Moiety.BASE in mod.moiety for short_name, mod in dna_modn14_d.items()}
+    # print(dna_modn14_d)
 
 def update_modifications():
     update_modification_dicts()
@@ -1805,7 +1833,7 @@ def get_DNA_formula(dna_seq:Sequence, prime5, prime3, mod_d):
     # 加上修饰的分子式
     if mod_d:
         for mpos, mname in mod_d.items():
-            mod_formu_d = parse_formula(dna_modn14_d[mname])
+            mod_formu_d = parse_formula(dna_modn14_formu_d[mname])
             for k,v in mod_formu_d.items():
                 if k in formu_d:
                     formu_d[k] += v
@@ -2136,53 +2164,7 @@ def cal_oligo_mass_ls(oligo_seq: Sequence, prime5, prime3, mod_d, seq_type='RNA'
     
     oligo_mass_ls[0] += oligo_seq.get_termini5_monomass()
     oligo_mass_ls[-1] += oligo_seq.get_termini3_monomass()
-    # 处理末端基团质量
-    # if prime5 == 'OH' and prime3 == 'P':
-    #     oligo_mass_ls[0] += mono_mass_h  # 5'
-    #     oligo_mass_ls[-1] += mono_mass_oh  # 3'
-    # elif prime5 == 'OH' and prime3 == 'OH':
-    #     oligo_mass_ls[0] += mono_mass_h  # 5'
-    #     oligo_mass_ls[-1] -= mono_mass_po2  # 3'
-    # elif prime5 == 'P' and prime3 == 'OH':
-    #     oligo_mass_ls[0] += mono_mass_h2po3  # 5'
-    #     oligo_mass_ls[-1] -= mono_mass_po2  # 3'
-    # elif prime5 == 'P' and prime3 == 'P':
-    #     oligo_mass_ls[0] += mono_mass_h2po3  # 5'
-    #     oligo_mass_ls[-1] += mono_mass_oh  # 3'
-    # elif prime5 == 'P' and prime3 == 'cP':
-    #     oligo_mass_ls[0] += mono_mass_h2po3  # 5'
-    #     oligo_mass_ls[-1] -= mono_mass_h  # 3'
-    # elif prime5 == 'OH' and prime3 == 'cP':
-    #     oligo_mass_ls[0] += mono_mass_h  # 5'
-    #     oligo_mass_ls[-1] -= mono_mass_h  # 3'
-    # elif prime5 in ['cap0', 'Cap0'] and prime3 == 'OH':
-    #     oligo_mass_ls[0] += mono_mass_c11h18n5o13p3  # 5'
-    #     oligo_mass_ls[-1] -= mono_mass_po2   # 3'
-    # elif prime5 in ['cap0', 'Cap0'] and prime3 in ['P', 'p']:
-    #     oligo_mass_ls[0] += mono_mass_c11h18n5o13p3  # 5'
-    #     oligo_mass_ls[-1] += mono_mass_oh  # 3'
-    # elif prime5 in ['cap0', 'Cap0'] and prime3 in ['cP']:
-    #     oligo_mass_ls[0] += mono_mass_c11h18n5o13p3  # 5'
-    #     oligo_mass_ls[-1] -= mono_mass_h  # 3'
-    # elif prime5 in ['cap1', 'Cap1'] and prime3 == 'OH':
-    #     oligo_mass_ls[0] += mono_mass_c12h20n5o13p3  # 5'
-    #     oligo_mass_ls[-1] -= mono_mass_po2   # 3'
-    # elif prime5 in ['cap1', 'Cap1'] and prime3 in ['P', 'p']:
-    #     oligo_mass_ls[0] += mono_mass_c12h20n5o13p3  # 5'
-    #     oligo_mass_ls[-1] += mono_mass_oh  # 3'
-    # elif prime5 in ['cap1', 'Cap1'] and prime3 in ['cP']:
-    #     oligo_mass_ls[0] += mono_mass_c12h20n5o13p3  # 5'
-    #     oligo_mass_ls[-1] -= mono_mass_h  # 3'
-    # elif prime5 in ['cap2', 'Cap2'] and prime3 == 'OH':
-    #     oligo_mass_ls[0] += mono_mass_c13h22n5o13p3  # 5'
-    #     oligo_mass_ls[-1] -= mono_mass_po2   # 3'
-    # elif prime5 in ['cap2', 'Cap2'] and prime3 in ['P', 'p']:
-    #     oligo_mass_ls[0] += mono_mass_c13h22n5o13p3  # 5'
-    #     oligo_mass_ls[-1] += mono_mass_oh  # 3'
-    # elif prime5 in ['cap2', 'Cap2'] and prime3 in ['cP']:
-    #     oligo_mass_ls[0] += mono_mass_c13h22n5o13p3  # 5'
-    #     oligo_mass_ls[-1] -= mono_mass_h  # 3'
-
+    
     return oligo_mass_ls
 
 
@@ -2400,7 +2382,7 @@ def generate_low_mz_range_peaks_4_match(oligo_seq, prime5, prime3, mod_d, ion_mo
     # key = pname_withcharge
     # value = pmass
     low_mz_range_peaks = {}
-    LOSSTYPES = read_losstype_ini(losstype_ini_path)
+    LOSSTYPES = LossTypeManager().losstype_ls
     lowmz_peaks = [l for l in LOSSTYPES if l.iontype == 'low_mz_range_peaks' \
                    and l.ion_mode == ion_mode \
                    and l.seq_type == seq_type]
@@ -2454,6 +2436,94 @@ def get_precursor_peaks_str(oligo_seq: Sequence, prime5, prime3, mod_d, prec_c, 
     :param seq_type: 默认是RNA，也可以是DNA
     :param adduct: List[str], 默认生成H的adduct，也支持NH3，Na, K 的adduct
     :return: Precursors
+            Charge	monoMZ	highestMZ formula
+            0	1254.2543	C(40)H(49)N(20)O(22)P(3)
+            1	1253.247	C(40)H(48)N(20)O(22)P(3)
+            2	626.1199	C(40)H(47)N(20)O(22)P(3)
+            3	417.0775	C(40)H(46)N(20)O(22)P(3)
+    """
+    try:# rt_str = get_oligo_head_info_str(oligo_seq, prime5, prime3, mod_d, ion_mode, seq_type)
+        rt_str = f"Precursors\n"
+        rt_str += f"Ion Type{sep}Charge{sep}Mono MZ{sep}Highest MZ{sep}Formula{sep}Formula Style1\n"
+        # 计算mass
+        prec_mass = 0.0
+        if seq_type == 'RNA':
+            prec_mass = cal_RNA_molecuMass_fm_seq(oligo_seq, prime5, prime3, mod_d)
+        elif seq_type == 'DNA':
+            prec_mass = cal_DNA_molecuMass_fm_seq(oligo_seq, prime5, prime3, mod_d)
+
+        # 计算formula
+        formu_d = {}
+        if seq_type == 'RNA':
+            formu_d = get_RNA_formula(oligo_seq, prime5, prime3, mod_d)
+        elif seq_type == 'DNA':
+            formu_d = get_DNA_formula(oligo_seq, prime5, prime3, mod_d)
+        
+        # 计算highest mass
+        formu_str = gen_formula(formu_d)
+        h_prec_mass = 0.0
+        h_prec_mass = get_highest_isotope_mass(formu_str)
+
+        precursor_peaks = {}
+        # 计算正离子或负离子模式下的质子质量
+        if ion_mode == '+':
+            proton_mass = PROTON_MASS
+        else:
+            proton_mass = -PROTON_MASS
+        # 计算母离子所有可能的MZ，Z从1枚举到输入的prec_c
+        ion_type = "M"
+        for charge_state in range(1, prec_c + 1):
+
+            mz = (prec_mass + charge_state * proton_mass) / charge_state
+            h_mz = (h_prec_mass + charge_state * proton_mass) / charge_state
+            # ion_type_str = f"{ion_type}({charge_state}{ion_mode})"
+            precursor_peaks[(ion_type, charge_state)] = [round(mz, 6), round(h_mz, 6)]
+
+        proton_num_factor = 1
+        if ion_mode == '+':
+            proton_num_factor = 1
+        elif ion_mode == '-':
+            proton_num_factor = -1
+
+        rt_str += f"M{sep}0{sep}{round(prec_mass, round_num)}{sep}{round(h_prec_mass, round_num)}{sep}{gen_formula_style1(formu_d)}{sep}{gen_formula(formu_d)}\n"
+
+        for (iontype, c), v in precursor_peaks.items():
+            mz, h_mz = v[0], v[1]
+            rt_str += f"{iontype}({c}{ion_mode}){sep}{c}{sep}{round(mz, round_num)}{sep}{round(h_mz, round_num)}{sep}"
+            tmp_d = formu_d.copy()
+            tmp_d['H'] = tmp_d['H'] + c * proton_num_factor
+            rt_str += f"{gen_formula_style1(tmp_d)}{sep}{gen_formula(tmp_d)}\n"
+    except Exception as e:
+        raise ValueError(f"Error in generating precursor peaks: {e}")
+    return rt_str
+
+def get_highest_isotope_mass(formu_str):
+    """formu_str = 'C(1)H(2)O(3)N(4)'"""
+    h_mass = 0.0
+    em = emass.EMass()
+    _, rel_result = em.calculate(formu_str)
+    mzs = [p.mass for p in rel_result]
+    intens = [p.rel_area for p in rel_result]
+    h_mass = mzs[intens.index(max(intens))]
+
+    return h_mass
+
+def get_precursor_peaks_highestIsotope_str(oligo_seq: Sequence, prime5, prime3, mod_d, 
+                                           prec_c, ion_mode, adduct,
+                                           seq_type='RNA', sep='\t',
+                                            round_num=4):
+    """
+    将precursor_peaks打印出来，不打印precursor的各种loss，只打印各种价态的precursor
+    注意这里计算的质量是每个precursor peak的isotope cluster中强度最高的peak的mz
+    :param oligo_seq:
+    :param prime5:
+    :param prime3:
+    :param mod_d:
+    :param prec_c:
+    :parem ion_mode:
+    :param seq_type: 默认是RNA，也可以是DNA
+    :param adduct: List[str], 默认生成H的adduct，也支持NH3，Na, K 的adduct
+    :return: Precursors
             Charge	MZ	formula
             0	1254.2543	C(40)H(49)N(20)O(22)P(3)
             1	1253.247	C(40)H(48)N(20)O(22)P(3)
@@ -2462,13 +2532,19 @@ def get_precursor_peaks_str(oligo_seq: Sequence, prime5, prime3, mod_d, prec_c, 
     """
     try:# rt_str = get_oligo_head_info_str(oligo_seq, prime5, prime3, mod_d, ion_mode, seq_type)
         rt_str = f"Precursors\n"
-        rt_str += f"Ion Type{sep}Charge{sep}MZ{sep}Formula{sep}Formula Style1\n"
-        # 计算mass
-        prec_mass = 0.0
+        rt_str += f"Ion Type{sep}Charge{sep}Highest MZ{sep}Formula{sep}Formula Style1\n"
+        
+        # 计算formula
+        formu_d = {}
         if seq_type == 'RNA':
-            prec_mass = cal_RNA_molecuMass_fm_seq(oligo_seq, prime5, prime3, mod_d)
+            formu_d = get_RNA_formula(oligo_seq, prime5, prime3, mod_d)
         elif seq_type == 'DNA':
-            prec_mass = cal_DNA_molecuMass_fm_seq(oligo_seq, prime5, prime3, mod_d)
+            formu_d = get_DNA_formula(oligo_seq, prime5, prime3, mod_d)
+        formu_str = gen_formula(formu_d)
+        # 计算highest mass
+        h_prec_mass = 0.0
+        h_prec_mass = get_highest_isotope_mass(formu_str)
+        prec_mass = h_prec_mass
 
         precursor_peaks = {}
         # 计算正离子或负离子模式下的质子质量
@@ -2486,12 +2562,7 @@ def get_precursor_peaks_str(oligo_seq: Sequence, prime5, prime3, mod_d, prec_c, 
             # ion_type_str = f"{ion_type}({charge_state}{ion_mode})"
             precursor_peaks[(ion_type, charge_state)] = [round(mz, 6)]
 
-        # 计算formula
-        formu_d = {}
-        if seq_type == 'RNA':
-            formu_d = get_RNA_formula(oligo_seq, prime5, prime3, mod_d)
-        elif seq_type == 'DNA':
-            formu_d = get_DNA_formula(oligo_seq, prime5, prime3, mod_d)
+
         proton_num_factor = 1
         if ion_mode == '+':
             proton_num_factor = 1
@@ -2508,7 +2579,7 @@ def get_precursor_peaks_str(oligo_seq: Sequence, prime5, prime3, mod_d, prec_c, 
     except Exception as e:
         raise ValueError(f"Error in generating precursor peaks: {e}")
     return rt_str
-
+    
 
 def get_precursor_peaks_wtloss(oligo_seq, prime5, prime3, mod_d, prec_c, ion_mode, adduct,
                             seq_type='RNA', sep='\t',
@@ -2616,7 +2687,7 @@ def generate_precursor_peaks_4_match(oligoseq: Sequence, prime5: str, prime3: st
             ...}
     """
     precursor_peaks = {}
-    LOSSTYPES = read_losstype_ini(losstype_ini_path)
+    LOSSTYPES = LossTypeManager().losstype_ls
     # print(len(LOSSTYPES))
     parent_loss = [l for l in LOSSTYPES if l.iontype == 'parent_peak_loss' \
                    and l.losstypes[0].ion_mode == ion_mode \
@@ -2838,7 +2909,7 @@ def generate_sequencing_fragments_with_base_loss(sequencing_fragments, oligo_seq
     :return:
     """
     
-    LOSSTYPES = read_losstype_ini(losstype_ini_path)
+    LOSSTYPES = LossTypeManager().losstype_ls
     seqlosses = [l for l in LOSSTYPES if l.iontype == 'sequencing_internal_loss' \
                  and l.losstypes[0].ion_mode == ion_mode \
                  and l.losstypes[0].seq_type == seq_type]

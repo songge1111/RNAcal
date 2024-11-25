@@ -7,13 +7,14 @@ from PyQt5.QtCore import Qt
 import configparser
 from functools import wraps
 import inspect
-import os
+from PyQt5.QtCore import Qt, pyqtSignal
 
 from place_holder_textedit import PlaceholderTextEdit
 from configpath import losstype_ini_path
 
 
 class PeakConfigDialog(QDialog):
+    peak_loss_changed = pyqtSignal()
     def error_handler(func):
         @wraps(func)
         def wrapper(self, *args, **kwargs):
@@ -26,8 +27,12 @@ class PeakConfigDialog(QDialog):
     def __init__(self, parent=None):
         try:
             super().__init__(parent)
+            self.setWindowFlags(self.windowFlags() & ~Qt.WindowContextHelpButtonHint | Qt.WindowMinMaxButtonsHint)
+            self.setWindowModality(Qt.NonModal)  # 设置为非模态
+
             self.setWindowTitle("Peak Configuration")
-            self.resize(1500, 600)
+            # self.resize(1500, 600)
+            self.setGeometry(50, 100, 1500, 600)  # 设置窗口位置和大小
             
             layout = QVBoxLayout(self)
             
@@ -171,13 +176,25 @@ class PeakConfigDialog(QDialog):
     @error_handler
     def add_item(self, table, section, *args, **kwargs):
         dialog = AddItemDialog(self, table.columnCount(), section)
-        if dialog.exec_():
-            new_data = dialog.get_data()
-            row = table.rowCount()
-            table.insertRow(row)
-            for col, value in enumerate(new_data):
-                item = QTableWidgetItem(value)
-                table.setItem(row, col, item)
+        dialog.setWindowModality(Qt.NonModal)  # 设置为非模态
+        dialog.show()  # 显示对话框
+        dialog.data_ready.connect(lambda data: self.add_item_to_table(table, data))
+        # if dialog.exec_():
+        #     new_data = dialog.get_data()
+        #     row = table.rowCount()
+        #     table.insertRow(row)
+        #     for col, value in enumerate(new_data):
+        #         item = QTableWidgetItem(value)
+        #         table.setItem(row, col, item)
+    
+    @error_handler
+    def add_item_to_table(self, table, new_data):
+        row = table.rowCount()
+        table.insertRow(row)
+        for col, value in enumerate(new_data):
+            item = QTableWidgetItem(value)
+            table.setItem(row, col, item)
+        self.mark_unsaved_changes()
     
     @error_handler
     def delete_item(self, table, *args, **kwargs):
@@ -258,9 +275,13 @@ class PeakConfigDialog(QDialog):
             if current_title.endswith("* (Unsaved Changes)"):
                 new_title = current_title.replace("* (Unsaved Changes)", "")
                 self.setWindowTitle(new_title)
+                # 保存完成后发射信号
+                self.peak_loss_changed.emit()
 
 
 class AddItemDialog(QDialog):
+    data_ready = pyqtSignal(list)
+
     def error_handler(func):
         @wraps(func)
         def wrapper(self, *args, **kwargs):
@@ -274,6 +295,7 @@ class AddItemDialog(QDialog):
         try: 
             super().__init__(parent)
             self.setWindowTitle("Add New Item")
+            self.setWindowModality(Qt.NonModal)  # 设置为非模态
             self.resize(400, 700)  # 稍微增加高度以适应新的控件
             
             main_layout = QVBoxLayout(self)
@@ -339,7 +361,7 @@ class AddItemDialog(QDialog):
             cancel_button = buttons.addButton(QDialogButtonBox.Cancel)
             buttons.setCenterButtons(True)
             buttons.accepted.connect(self.validate_and_accept)
-            buttons.rejected.connect(self.reject)
+            buttons.rejected.connect(self.close)
             main_layout.addWidget(buttons)
 
         except Exception as e:
@@ -355,16 +377,14 @@ class AddItemDialog(QDialog):
     
     @error_handler
     def validate_and_accept(self, *args, **kwargs):
-        def get_input_value(input_widget):
-            if isinstance(input_widget, QComboBox):
-                return input_widget.currentText()
-            else:
-                return input_widget.toPlainText()
+        if self.validate_input():
+            data = self.get_data()
+            self.data_ready.emit(data)
+            self.close()
+    
 
-        # 使用这个函数来获取所有输入值
-        # input_values = [get_input_value(input) for input in self.inputs]
-        # print(input_values)
-
+    @error_handler
+    def validate_input(self, *args, **kwargs):
         # 检查Main相关信息
         if self.is_main_info.isChecked():
             main_neutral_formula = self.inputs[2].toPlainText()
@@ -412,7 +432,8 @@ class AddItemDialog(QDialog):
                     QMessageBox.warning(self, "Wrong Input", f"'Loss Ion Mass': {mass} must be a floating-point number, an integer, or 0.")
                     return
 
-        self.accept()
+        # self.accept()
+        return True
     
     @error_handler
     def validate_formula(self, formula, *args, **kwargs):

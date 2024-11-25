@@ -139,7 +139,10 @@ class RNACalculator(QMainWindow):
         self.zoom = 100  # 默认缩放比例
         try:
             self.initUI()
-            
+            self.modification_config_dialog = None
+            self.peak_config_dialog = None
+            self.residue_config_dialog = None
+            self.termini_config_dialog = None
         except Exception as e:
             current_function = inspect.currentframe().f_code.co_name
             self.show_critical_error(f"Error in {current_function}: {str(e)}")
@@ -591,16 +594,34 @@ class RNACalculator(QMainWindow):
 
     @error_handler
     def open_peak_config(self, *args, **kwargs):
-        dialog = PeakConfigDialog(self)
-        dialog.exec_()
+        # dialog = PeakConfigDialog(self)
+        if not self.peak_config_dialog:
+            self.peak_config_dialog = PeakConfigDialog(self)
+        self.peak_config_dialog.show()
+        self.peak_config_dialog.raise_()
+        self.peak_config_dialog.activateWindow()
+        self.peak_config_dialog.peak_loss_changed.connect(self.update_peak_loss_var_inRNAutil)
+    
+        # self.peak_config_dialog.exec_()
+
+    @pyqtSlot()
+    @error_handler
+    def update_peak_loss_var_inRNAutil(self, *args, **kwargs):
+        rnautil.update_peak_losses()
 
     @error_handler
     def open_modification_config(self, *args, **kwargs):
-        dialog = ModificationConfigDialog(self)
-        dialog.modifications_changed.connect(lambda: self.on_modifications_changed(self.seq_type_combo.currentText()))
-        dialog.modifications_changed.connect(self.update_modification_var_inRNAutil)
-        dialog.modifications_changed.connect(self.update_modification_var_inIsotopeModeler)
-        dialog.exec_()
+        # dialog = ModificationConfigDialog(self)
+        if not self.modification_config_dialog:
+            self.modification_config_dialog = ModificationConfigDialog(self)
+        self.modification_config_dialog.show()
+        self.modification_config_dialog.raise_()
+        self.modification_config_dialog.activateWindow()
+
+        self.modification_config_dialog.modifications_changed.connect(lambda: self.on_modifications_changed(self.seq_type_combo.currentText()))
+        self.modification_config_dialog.modifications_changed.connect(self.update_modification_var_inRNAutil)
+        self.modification_config_dialog.modifications_changed.connect(self.update_modification_var_inIsotopeModeler)
+        # self.modification_config_dialog.exec_()
 
     @pyqtSlot()
     @error_handler
@@ -640,7 +661,7 @@ class RNACalculator(QMainWindow):
         dialog.termini3_changed.connect(self.on_prime3_termini_changed)
         dialog.termini3_changed.connect(lambda: self.update_termini_var_inUI(termini=3))
         dialog.termini3_changed.connect(lambda: self.update_termini_var_inRNAutil(termini=3))
-        dialog.termini5_changed.connect(lambda: self.update_termini_var_inIsotopeModeler(termini=3))
+        dialog.termini3_changed.connect(lambda: self.update_termini_var_inIsotopeModeler(termini=3))
 
         dialog.exec_()
 
@@ -843,6 +864,14 @@ class RNACalculator(QMainWindow):
                 mod_info = ""  # 如果是占位符文本，则视为空
             # e.g. of mod_info: 'Gm(0);Am(1)'
             mod_d = rnautil.get_RNA_mod_d_fm_mod_str(mod_info, len(seq.sequence))
+            # print(seq_str)
+            # print(seq_type)
+            # print(prime5)
+            # print(prime3)
+            # print(ion_mode)
+            # print(mod_info)
+            # print(mod_d)
+
             prec_c = self.precursor_charge.toPlainText()
             if prec_c == self.precursor_charge._placeholder_text:
                 prec_c = ""  # 如果是占位符文本，则视为空
@@ -863,10 +892,12 @@ class RNACalculator(QMainWindow):
                 prec_mass = rnautil.cal_DNA_molecuMass_fm_seq(seq, prime5, prime3, mod_d)
             elif seq_type == 'RNA':
                 prec_mass = rnautil.cal_RNA_molecuMass_fm_seq(seq, prime5, prime3, mod_d)
+            # print("Precursor mass: ")
             # print(prec_mass)
             sequencing_fragments = rnautil.generate_sequencing_fragments(seq, prime5, prime3, mod_d, ion_mode, prec_mass, prec_c,
                                                              seq_type, is_charge_len_restraint=True,
                                                          is_add_H2O_loss=False, is_add_H3PO4_loss=False, is_add_HPO3_loss=False)
+            # print("Sequencing fragments: ")
             # print(sequencing_fragments)
             
             base_loss_sequencing_fragments = rnautil.generate_sequencing_fragments_with_base_loss(sequencing_fragments, seq, prime5, prime3, mod_d, ion_mode, 
@@ -1033,9 +1064,24 @@ class RNACalculator(QMainWindow):
 
 
 if __name__ == '__main__':
+    import platform
     app = QApplication(sys.argv)
+    system = platform.system()
+    # # 注意字号mac系统设置为13，win系统设置为10
+    if system == "Windows":
+        font = QFont()
+        font.setFamily("Segoe UI, Arial, Calibri")
+        font.setPointSize(10)
+    # else: # macOS
+    #     font = QFont()
+    #     font.setFamily("SF Pro, Helvetica, Arial, Calibri")
+    #     font.setPointSize(13)
+        # font.setLetterSpacing(QFont.PercentageSpacing, 105)  # 增加5%的字母间距
+        # font.setWordSpacing(0.2)  # 增加词间距
+        app.setFont(font)
+
     # 替换为您的图标路径
-    app.setWindowIcon(QIcon('path/to/your/icon.png'))
+    app.setWindowIcon(QIcon(icon_path))
     ex = RNACalculator()
     ex.show()
     sys.exit(app.exec_())

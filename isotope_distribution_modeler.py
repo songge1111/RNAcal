@@ -1,9 +1,10 @@
-import sys
+import sys, os
+import json
 from PyQt5.QtWidgets import (QWidget, QVBoxLayout, QHBoxLayout, QPushButton, QLabel, 
                              QApplication, QTabWidget, QComboBox, QTableWidget, 
                              QTableWidgetItem, QHeaderView, QSizePolicy, QGroupBox,
-                             QMessageBox)
-from PyQt5.QtSvg import QSvgRenderer
+                             QMessageBox, QScrollArea, QLabel, QColorDialog, QLineEdit,
+                             QGridLayout)
 from PyQt5.QtCore import Qt, QByteArray, QMimeData, QBuffer
 from PyQt5.QtGui import QClipboard, QFont, QImage, QPainter
 from matplotlib.backends.backend_qt5agg import FigureCanvasQTAgg as FigureCanvas
@@ -20,6 +21,7 @@ from RNA_utils_vcurrent import (get_termini_info_ls, Sequence, get_RNA_formula,
                                 get_DNA_formula, load_modifications,
                                 get_RNA_mod_d_fm_mod_str,
                                 parse_formula, gen_formula)
+from configpath import isotope_modeler_setting_json_path
 import io
 
 
@@ -45,7 +47,72 @@ class IsotopeDistributionModeler(QWidget):
         super().__init__(parent)
         self.setWindowTitle("Isotope Distribution Modeler")
         self.setWindowFlags(Qt.Window)
+        self.load_settings()  # 加载设置
         self.initUI()
+        # self.rna_print_peaks, self.formula_print_peaks = None, None
+        # self.rna_canvas, self.rna_figure, self.rna_table = None, None, None
+        # self.formula_canvas, self.formula_figure, self.formula_table = None, None, None
+        # self.update_thread = UpdateThread(self.update_graph)
+        # self.update_thread.update_finished.connect(self.on_update_finished)
+    
+
+    def on_update_finished(self, rna_print_peaks, formula_print_peaks):
+        # 重新计算和显示分布
+        if self.tab_widget.currentIndex() == 0:  # RNA标签页
+            self.plot_distribution(self.rna_print_peaks, self.rna_figure, self.rna_canvas, self.rna_settings)
+        else:  # 分子式标签页
+            self.plot_distribution(self.formula_print_peaks, self.formula_figure, self.formula_canvas, self.formula_settings)
+
+    @error_handler
+    def load_settings(self, *args, **kwargs):
+        self.rna_default_settings = {
+            'line_width': 1,
+            'marker_size': 10,
+            'line_color': 'blue',
+            'marker_color': 'blue',
+            'figure_width2height': 3
+        }
+        self.formula_default_settings = {
+            'line_width': 1,
+            'marker_size': 10,
+            'line_color': 'red',
+            'marker_color': 'red',
+            'figure_width2height': 3
+        }
+        self.rna_settings = self.load_specific_settings('rna_isotope_modeler_settings.json', self.rna_default_settings)
+        self.formula_settings = self.load_specific_settings('formula_isotope_modeler_settings.json', self.formula_default_settings)
+    
+    @error_handler
+    def load_specific_settings(self, file_path, default_settings, *args, **kwargs):
+        if os.path.exists(file_path):
+            try:
+                with open(file_path, 'r') as f:
+                    content = f.read()
+                    if content.strip(): # 检查文件是否为空
+                        return json.loads(content)
+                    else:
+                        return default_settings
+            except json.JSONDecodeError:
+                print(f"Error reading {file_path}. Using default settings.")
+                return default_settings
+        else:
+            self.save_specific_settings(file_path, default_settings)
+            return default_settings  # 创建默认设置文件
+
+    @error_handler
+    def save_settings(self, *args, **kwargs):
+        self.save_specific_settings('rna_isotope_modeler_settings.json', self.rna_settings)
+        self.save_specific_settings('formula_isotope_modeler_settings.json', self.formula_settings)
+
+    @error_handler
+    def save_specific_settings(self, file_path, settings, *args, **kwargs):
+        with open(file_path, 'w') as f:
+            # json.dump()函数用于将Python对象序列化为JSON格式的字符串，并写入文件
+            # self.settings是一个包含设置信息的字典对象
+            # f是已打开的文件对象，用于写入序列化后的JSON数据
+            # 这行代码将self.settings字典转换为JSON格式，并保存到文件中
+            # 这样可以持久化存储程序的设置，以便下次启动时重新加载
+            json.dump(settings, f, indent=4)
 
     @error_handler
     def initUI(self, *args, **kwargs):
@@ -53,6 +120,14 @@ class IsotopeDistributionModeler(QWidget):
         
         # Create tab widget
         self.tab_widget = QTabWidget()
+        # 添加新的输入字段
+        # self.line_width_input = QLineEdit(str(self.settings['line_width']))
+        # self.marker_size_input = QLineEdit(str(self.settings['marker_size']))
+        # self.line_color_button = QPushButton("Line Color")
+        # self.line_color_button.clicked.connect(lambda: self.choose_color('line'))
+        # self.marker_color_button = QPushButton("Marker Color")
+        # self.marker_color_button.clicked.connect(lambda: self.choose_color('marker'))
+        # self.figure_width2height_input = QLineEdit(str(self.settings['figure_width2height']))
 
         # 添加复制图形为矢量和PNG格式的功能
         self.rna_copy_vector_button = QPushButton("Copy as SVG")
@@ -64,6 +139,53 @@ class IsotopeDistributionModeler(QWidget):
         
         layout.addWidget(self.tab_widget)
         self.setLayout(layout)
+
+    @error_handler
+    def choose_color(self, target, settings, *args, **kwargs):
+        color = QColorDialog.getColor()
+        if color.isValid():
+            settings[f'{target}_color'] = color.name()
+            getattr(self, f'{target}_color_button').setStyleSheet(f"background-color: {color.name()};")
+
+    @error_handler
+    def update_graph(self, *args, **kwargs):
+
+        
+        # width_inches, height_inches, dpi = self.get_figure_width_height(self.settings['figure_width2height'])
+        # 重新显示分布
+        if self.tab_widget.currentIndex() == 0:  # RNA标签页
+            # self.rna_figure.clear()
+            # # 删除原有的 self.rna_figure
+            # if hasattr(self, 'rna_figure'):
+            #     del self.rna_figure
+            
+            # # 从 self.rna_canvas 中移除原有的 figure
+            # # 清除self.rna_canvas上的figure内容
+            # # 与self.rna_figure.clear()的区别:
+            # # 1. self.rna_figure.clear()清除的是Figure对象本身的内容
+            # # 2. self.rna_canvas.figure.clear()清除的是画布上Figure对象的内容
+            # # 3. 这行代码确保了画布上的图形被清除，即使self.rna_figure已被删除
+            # self.rna_canvas.figure.clear()
+            
+            # # 创建新的 figure 并设置大小
+            # self.rna_figure = Figure(figsize=(width_inches, height_inches), dpi=dpi)
+            
+            # # 将新的 figure 添加到 canvas 中
+            # self.rna_canvas.figure = self.rna_figure
+            # self.rna_canvas.draw()
+            self.update_specific_settings(self.rna_settings)
+            self.plot_distribution(self.rna_print_peaks, self.rna_figure, self.rna_canvas, self.rna_settings)
+        else:  # 分子式标签页
+            self.update_specific_settings(self.formula_settings)
+            self.plot_distribution(self.formula_print_peaks, self.formula_figure, self.formula_canvas, self.formula_settings)
+            pass
+
+    def update_specific_settings(self, settings):
+        settings['line_width'] = float(self.line_width_input.text())
+        settings['marker_size'] = float(self.marker_size_input.text())
+        settings['figure_width2height'] = float(self.figure_width2height_input.text())
+        self.save_settings()
+        # ... 其他设置更新 ...
 
     @error_handler
     def create_rna_tab(self, *args, **kwargs):
@@ -189,22 +311,51 @@ class IsotopeDistributionModeler(QWidget):
 
         self.rna_model_button = QPushButton("Model Isotope Distribution")
         self.rna_model_button.clicked.connect(self.model_rna_distribution)
-        # self.rna_model_button.addStretch()
-        left_layout.addWidget(self.rna_model_button)
-        # self.rna_model_button.addStretch()
 
+        button_layout = QHBoxLayout()
+        button_layout.addStretch()
+        button_layout.addWidget(self.rna_model_button)
+        button_layout.addStretch()
+        left_layout.addLayout(button_layout)
         layout.addLayout(left_layout)
 
         # Right side - Output
         right_layout = QVBoxLayout()
-        self.rna_figure = Figure(figsize=(5, 4), dpi=100)
+        # 添加设置控件
+        settings_layout = self.create_settings_layout(self.rna_settings)
+        right_layout.addLayout(settings_layout)
+        
+        # 设置canvas大小
+        # 设置canvas的宽度和高度（像素）
+        canvas_width = 500
+        canvas_height = 400
+        
+        width_inches, height_inches, dpi = self.get_figure_width_height(self.rna_settings['figure_width2height'], canvas_width, canvas_height)
+       
+        self.rna_figure = Figure(figsize=(width_inches, height_inches), dpi=dpi)
         self.rna_canvas = FigureCanvas(self.rna_figure)
-        right_layout.addWidget(self.rna_canvas)
+        self.rna_canvas.setFixedSize(canvas_width, canvas_height)
+
+        scroll_area = QScrollArea()
+        scroll_area.setWidgetResizable(True)
+        scroll_area.setAlignment(Qt.AlignCenter)
+        
+        container = QWidget()
+        container_layout = QVBoxLayout(container)
+        container_layout.addWidget(self.rna_canvas, alignment=Qt.AlignCenter)
+        container_layout.addStretch(1)
+        container_layout.addStretch(1)
+        
+        scroll_area.setWidget(container)
+        right_layout.addWidget(scroll_area)
         # 将按钮添加到布局中
         button_layout = QHBoxLayout()
         button_layout.addWidget(self.rna_copy_vector_button)
         button_layout.addWidget(self.rna_copy_png_button)
         right_layout.addLayout(button_layout)
+                
+        self.rna_copy_vector_button.clicked.connect(lambda: self.copy_figure_to_clipboard(self.rna_figure, 'svg', transparent=True))
+        self.rna_copy_png_button.clicked.connect(lambda: self.copy_figure_to_clipboard(self.rna_figure, 'png', transparent=True))
 
         self.rna_table = QTableWidget()
         self.rna_table.setColumnCount(2)
@@ -218,11 +369,37 @@ class IsotopeDistributionModeler(QWidget):
 
     @error_handler
     def load_modifications_into_UI(self, seq_type: str='RNA', *args, **kwargs):
-        print('seq_type', seq_type)
+        # print('seq_type', seq_type)
         modifications = load_modifications(seq_type)
         self.mod_combo.clear()  # 清除现有项目
         self.mod_combo.addItems(modifications)
+    
+    @error_handler
+    def get_figure_width_height(self, figure_width2height_ratio, 
+                                canvas_width = 500, canvas_height = 400,
+                                *args, **kwargs):
+        # setFixedSize中的单位是像素，需要将英寸转换为像素
+        # 获取屏幕像素密度
+        screen = QApplication.primaryScreen()
+        dpi = screen.physicalDotsPerInch()
+        
+        ratio = figure_width2height_ratio
+        
+        if ratio >= 1:
+            # 以宽度为基准
+            width_pixels = canvas_width
+            height_pixels = width_pixels / ratio
+        else:
+            # 以高度为基准
+            height_pixels = canvas_height
+            width_pixels = height_pixels * ratio
+        
+        # 将像素转换为英寸
+        width_inches = width_pixels / dpi
+        height_inches = height_pixels / dpi
 
+        return width_inches, height_inches, dpi
+    
     @error_handler
     def create_formula_tab(self, *args, **kwargs):
         tab = QWidget()
@@ -247,21 +424,54 @@ class IsotopeDistributionModeler(QWidget):
         self.formula_model_button = QPushButton("Model Isotope Distribution")
         self.formula_model_button.clicked.connect(self.model_formula_distribution)
         # self.formula_model_button.addStretch()
-        left_layout.addWidget(self.formula_model_button)
+        button_layout = QHBoxLayout()
+        button_layout.addStretch()
+        button_layout.addWidget(self.formula_model_button)
+        button_layout.addStretch()
+        left_layout.addLayout(button_layout)
         # self.formula_model_button.addStretch()
 
         layout.addLayout(left_layout)
 
         # Right side - Output
         right_layout = QVBoxLayout()
-        self.formula_figure = Figure(figsize=(5, 4), dpi=100)
+        # 添加设置控件
+        settings_layout = self.create_settings_layout(self.formula_settings)
+        right_layout.addLayout(settings_layout)
+
+        # 设置canvas大小
+        # 设置canvas的宽度和高度（像素）
+        canvas_width = 500
+        canvas_height = 400
+        width_inches, height_inches, dpi = self.get_figure_width_height(self.formula_settings['figure_width2height'], canvas_width, canvas_height)
+       
+        self.formula_figure = Figure(figsize=(width_inches, height_inches), dpi=dpi)
         self.formula_canvas = FigureCanvas(self.formula_figure)
-        right_layout.addWidget(self.formula_canvas)
+        self.formula_canvas.setFixedSize(canvas_width, canvas_height)
+
+        scroll_area = QScrollArea()
+        scroll_area.setWidgetResizable(True)
+        scroll_area.setAlignment(Qt.AlignCenter)
+        
+        container = QWidget()
+        container_layout = QVBoxLayout(container)
+        container_layout.addWidget(self.formula_canvas, alignment=Qt.AlignCenter)
+        container_layout.addStretch(1)
+        container_layout.addStretch(1)
+        
+        scroll_area.setWidget(container)
+        right_layout.addWidget(scroll_area)
+
         # 将按钮添加到布局中
         button_layout = QHBoxLayout()
         button_layout.addWidget(self.formula_copy_vector_button)
         button_layout.addWidget(self.formula_copy_png_button)
         right_layout.addLayout(button_layout)
+               
+        # 连接按钮到相应的函数
+        self.formula_copy_vector_button.clicked.connect(lambda: self.copy_figure_to_clipboard(self.formula_figure, 'svg', transparent=True))
+        self.formula_copy_png_button.clicked.connect(lambda: self.copy_figure_to_clipboard(self.formula_figure, 'png', transparent=True))
+
 
         self.formula_table = QTableWidget()
         self.formula_table.setColumnCount(2)
@@ -273,6 +483,33 @@ class IsotopeDistributionModeler(QWidget):
         tab.setLayout(layout)
         return tab
 
+    @error_handler
+    def create_settings_layout(self, settings, *args, **kwargs):
+        settings_layout = QGridLayout()
+
+        self.line_width_input = QLineEdit(str(settings['line_width']))
+        self.marker_size_input = QLineEdit(str(settings['marker_size']))
+        self.line_color_button = QPushButton("Line Color")
+        self.line_color_button.clicked.connect(lambda: self.choose_color('line', settings))
+        self.dot_color_button = QPushButton("Dot Color")
+        self.dot_color_button.clicked.connect(lambda: self.choose_color('dot', settings))
+        self.figure_width2height_input = QLineEdit(str(settings['figure_width2height']))
+
+        self.update_button = QPushButton("Update Graph")
+        self.update_button.clicked.connect(self.update_graph)
+
+        settings_layout.addWidget(QLabel("Line Width:"), 0, 0)
+        settings_layout.addWidget(self.line_width_input, 0, 1)
+        settings_layout.addWidget(QLabel("Dot Size:"), 0, 2)
+        settings_layout.addWidget(self.marker_size_input, 0, 3)
+        settings_layout.addWidget(self.line_color_button, 0, 4)
+        settings_layout.addWidget(self.dot_color_button, 0, 5)
+        settings_layout.addWidget(QLabel("Figure Width/Height Ratio:"), 0, 6)
+        settings_layout.addWidget(self.figure_width2height_input, 0, 7)
+        settings_layout.addWidget(self.update_button, 1, 4, 1, 2)
+
+        return settings_layout
+    
     @error_handler
     def update_charge_combo(self, *args, **kwargs):
         seq_str = self.rna_seq_input.toPlainText().strip()
@@ -289,16 +526,16 @@ class IsotopeDistributionModeler(QWidget):
             self.charge_combo.addItems([str(charge) for charge in charges])
         else:
             self.charge_combo.clear()
-            self.charge_combo.addItems(["1"])
+            self.charge_combo.addItems(["1"])  # 默认是1
 
 
     @error_handler
     def model_rna_distribution(self, *args, **kwargs):
-        seq_str = self.rna_seq_input.toPlainText()  # Sequence
+        seq_str = self.rna_seq_input.toPlainText().strip()  # Sequence
         seq_type = self.seq_type_combo.currentText()
         prime5 = self.prime5_combo.currentText()
         prime3 = self.prime3_combo.currentText()
-        mod_info = self.mod_input.toPlainText()
+        mod_info = self.mod_input.toPlainText().strip()
         charge = int(self.charge_combo.currentText())
         ion_mode = self.ion_mode_combo.currentText()
         if seq_str == self.rna_seq_input._placeholder_text:
@@ -316,7 +553,9 @@ class IsotopeDistributionModeler(QWidget):
 
         formula_str = gen_formula(formula)
 
-        self.calculate_and_display_distribution(formula_str, charge, ion_mode, self.rna_figure, self.rna_canvas, self.rna_table)
+        self.rna_print_peaks = self.calculate_distribution(formula_str, charge, ion_mode)
+        self.plot_distribution(self.rna_print_peaks, self.rna_figure, self.rna_canvas, self.rna_settings)
+        self.print_distribution_in_table(self.rna_print_peaks, self.rna_table)
 
     @error_handler
     def model_formula_distribution(self, *args, **kwargs):
@@ -327,15 +566,21 @@ class IsotopeDistributionModeler(QWidget):
         # 2. 如果用户没有输入任何内容（文本为空），则使用默认值"1"
         # 3. 将获取的文本转换为整数
         # 这样确保了即使用户没有输入电荷值，也会使用默认值1
-        charge = int(self.charge_input.toPlainText() or "1")
+        if self.charge_input.toPlainText() == self.charge_input._placeholder_text:
+            charge = 1
+        else:
+            charge = int(self.charge_input.toPlainText())
+
+        # charge = int(self.charge_input.toPlainText() or "1")
         ion_mode = self.formula_ion_mode_combo.currentText()
 
-        self.calculate_and_display_distribution(formula_str, charge, ion_mode, 
-                                                self.formula_figure, self.formula_canvas, 
-                                                self.formula_table)
+        self.formula_print_peaks = self.calculate_distribution(formula_str, charge, ion_mode)
+        self.plot_distribution(self.formula_print_peaks, self.formula_figure, self.formula_canvas, self.formula_settings)
+        self.print_distribution_in_table(self.formula_print_peaks, self.formula_table)
+        
 
     @error_handler
-    def calculate_and_display_distribution(self, formula, charge, ion_mode, figure, canvas, table, *args, **kwargs):
+    def calculate_distribution(self, formula, charge, ion_mode, *args, **kwargs):
         # Calculate isotope distribution
         e = emass.EMass()
         if ion_mode == "+":
@@ -346,36 +591,41 @@ class IsotopeDistributionModeler(QWidget):
         
         # 过滤rel_result,止显示rel intensity保留四位小数之后，大于0的peak
         print_peaks = [p for p in rel_result if round(p.rel_area, 4) > 0.0000]
-
-        # Plot distribution
+        return print_peaks
+    
+    @error_handler
+    def plot_distribution(self, print_peaks, figure, canvas, settings, *args, **kwargs):
+        # 清除画布并重新绘制以提高性能
         figure.clear()
+        width_inches, height_inches, dpi = \
+            self.get_figure_width_height(settings['figure_width2height'])
+        # 设置figure大小
+        figure.set_size_inches(width_inches, height_inches)
+
+        # 在画布上添加子图
         ax = figure.add_subplot(111)
         masses = [peak.mass for peak in print_peaks]
         intensities = [peak.rel_area for peak in print_peaks]
-        ax.vlines(masses, [0]*len(masses), intensities, linewidths=1)
-        ax.scatter(masses, intensities, s=10, color='blue', zorder=3)
+        ax.vlines(masses, [0]*len(masses), intensities, 
+                  linewidths=settings['line_width'], 
+                  colors=settings['line_color'])
+        ax.scatter(masses, intensities, 
+                   s=settings['marker_size'], 
+                   color=settings['marker_color'], 
+                   zorder=3)
         ax.set_xlabel("m/z")
         ax.set_ylabel("Relative Intensity")
-        # ax.spines['left'].set_position('zero')  # 将y轴移动到x=0的位置
         ax.spines['bottom'].set_position('zero')  # 将x轴移动到y=0的位置
         # 设置y轴的下限为0，防止向下延伸
         ax.set_ylim(bottom=0)
-        # 移除y轴下方的刻度线
-        # ax.tick_params(axis='y', which='both', bottom=False, top=False, labelbottom=False)
-        # ax.spines['right'].set_visible(False)  # 隐藏右边框
-        # ax.spines['top'].set_visible(False)  # 隐藏上边框
+        
+        # 增加tight显示
+        canvas.figure.tight_layout()
         canvas.draw()
 
-        # 连接按钮到相应的函数
-        # 区分RNA和分子式标签页
-        if self.tab_widget.currentIndex() == 0:  # RNA标签页
-            self.rna_copy_vector_button.clicked.connect(lambda: self.copy_figure_to_clipboard(self.rna_figure, 'svg', transparent=True))
-            self.rna_copy_png_button.clicked.connect(lambda: self.copy_figure_to_clipboard(self.rna_figure, 'png', transparent=True))
-        else:  # 分子式标签页
-            self.formula_copy_vector_button.clicked.connect(lambda: self.copy_figure_to_clipboard(self.formula_figure, 'svg', transparent=True))
-            self.formula_copy_png_button.clicked.connect(lambda: self.copy_figure_to_clipboard(self.formula_figure, 'png', transparent=True))
 
-        
+    @error_handler
+    def print_distribution_in_table(self, print_peaks, table, *args, **kwargs):
         # Display results in table
         table.setRowCount(len(print_peaks))
         for i, peak in enumerate(print_peaks):
@@ -384,6 +634,7 @@ class IsotopeDistributionModeler(QWidget):
 
     @error_handler
     def closeEvent(self, event, *args, **kwargs):
+        self.save_settings()
         event.accept()
 
     @error_handler
@@ -395,7 +646,7 @@ class IsotopeDistributionModeler(QWidget):
         if format == 'svg':
             
             buffer = io.BytesIO()
-            figure.savefig(buffer, format='svg', transparent=transparent)
+            figure.savefig(buffer, format='svg', transparent=transparent, bbox_inches='tight')
             svg_data = buffer.getvalue().decode()
             
             mime_data = QMimeData()
@@ -458,8 +709,22 @@ class IsotopeDistributionModeler(QWidget):
             self.prime3_combo.addItems(prime3_termini)
 
 
-if __name__ == '__main__':
-    app = QApplication(sys.argv)
-    ex = IsotopeDistributionModeler()
-    ex.show()
-    sys.exit(app.exec_())
+from PyQt5.QtCore import QThread, pyqtSignal
+
+class UpdateThread(QThread):
+    update_finished = pyqtSignal(object)
+
+    def __init__(self, update_func):
+        super().__init__()
+        self.update_func = update_func
+
+    def run(self):
+        result = self.update_func()
+        self.update_finished.emit(result)
+
+
+# if __name__ == '__main__':
+#     app = QApplication(sys.argv)
+#     ex = IsotopeDistributionModeler()
+#     ex.show()
+#     sys.exit(app.exec_())
