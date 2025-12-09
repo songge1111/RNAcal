@@ -962,24 +962,42 @@ class Sequence:
             n14_residue_d = ResidueManager().rna_n14_residue_d
         elif self.seq_type == 'DNA':
             n14_residue_d = ResidueManager().dna_n14_residue_d
-        # print('\n'.join([r.name for _, r in residue_manager.rna_n14_residue_d.items()]))
+        elif self.seq_type == 'RNADNA':
+            # 对于混合序列，合并 RNA 和 DNA 的 residue dictionary
+            # 注意：需要处理名称冲突，DNA 的 residue 应该有 d 前缀
+            rna_residue_d = ResidueManager().rna_n14_residue_d
+            dna_residue_d = ResidueManager().dna_n14_residue_d
+            n14_residue_d = {**rna_residue_d, **dna_residue_d}  # DNA 的会覆盖 RNA 的同名项
+        else:
+            raise ValueError(f"Unsupported sequence type: {self.seq_type}")
+        
         parsed_sequence = []
+        # 将序列转换为大写，因为 ini 文件中的名称都是大写的
+        sequence_str = sequence_str.upper()
+        
         # 根据残基名称长度降序排序，确保优先匹配较长的名称
-        # 例如，'A*'应该在'A'之前匹配，以避免错误识别修饰核苷酸
+        # 例如，'A*'应该在'A'之前匹配，'dA*'应该在'dA'之前匹配，以避免错误识别修饰核苷酸
         residue_names = sorted(n14_residue_d.keys(), key=len, reverse=True)
         
         # 使用re.escape()转义特殊字符，如'*'
         # 将所有残基名称连接成一个正则表达式模式，用于匹配序列中的残基
+        # 使用 word boundary 或更精确的匹配来避免部分匹配问题
         pattern = '|'.join(re.escape(name) for name in residue_names)
         
         while sequence_str:
             match = re.match(pattern, sequence_str)
             if match:
                 residue_name = match.group(0)
-                parsed_sequence.append(n14_residue_d[residue_name].idx)
-                sequence_str = sequence_str[len(residue_name):]
+                # 确保匹配的名称在字典中存在
+                if residue_name in n14_residue_d:
+                    parsed_sequence.append(n14_residue_d[residue_name].idx)
+                    sequence_str = sequence_str[len(residue_name):]
+                else:
+                    raise ValueError(f"Unknown residue '{residue_name}' at position {len(parsed_sequence) + 1}")
             else:
-                raise ValueError(f"Unknown residue at position {len(parsed_sequence) + 1}: {sequence_str[0]}")
+                # 提供更详细的错误信息
+                remaining = sequence_str[:min(10, len(sequence_str))]
+                raise ValueError(f"Unknown residue at position {len(parsed_sequence) + 1}: '{remaining}...'")
         
         return parsed_sequence
     
@@ -1022,6 +1040,17 @@ class Sequence:
             return ResidueManager().rna_n14_idx2residue_d[self.sequence[index]]
         elif self.seq_type == 'DNA':
             return ResidueManager().dna_n14_idx2residue_d[self.sequence[index]]
+        elif self.seq_type == 'RNADNA':
+            # 对于混合序列，需要判断 residue 是 RNA 还是 DNA
+            # 由于 DNA 和 RNA 的 idx 来自不同的 ini 文件，它们应该是独立的
+            # 优先检查 DNA 字典（因为 DNA residue 名称有 d 前缀，更特殊）
+            idx = self.sequence[index]
+            if idx in ResidueManager().dna_n14_idx2residue_d:
+                return ResidueManager().dna_n14_idx2residue_d[idx]
+            elif idx in ResidueManager().rna_n14_idx2residue_d:
+                return ResidueManager().rna_n14_idx2residue_d[idx]
+            else:
+                raise ValueError(f"Residue index {idx} not found in RNA or DNA dictionaries")
     
     @error_handler
     def get_modification(self, index: int, *args, **kwargs) -> str:
@@ -1033,6 +1062,18 @@ class Sequence:
             return ''.join([ResidueManager().rna_n14_idx2residue_d[i].name for i in self.sequence])
         elif self.seq_type == 'DNA':
             return ''.join([ResidueManager().dna_n14_idx2residue_d[i].name for i in self.sequence])
+        elif self.seq_type == 'RNADNA':
+            # 对于混合序列，需要根据每个 residue 的类型来获取名称
+            result = []
+            for idx in self.sequence:
+                # 优先检查 DNA 字典（因为 DNA residue 名称有 d 前缀，更特殊）
+                if idx in ResidueManager().dna_n14_idx2residue_d:
+                    result.append(ResidueManager().dna_n14_idx2residue_d[idx].name)
+                elif idx in ResidueManager().rna_n14_idx2residue_d:
+                    result.append(ResidueManager().rna_n14_idx2residue_d[idx].name)
+                else:
+                    raise ValueError(f"Residue index {idx} not found")
+            return ''.join(result)
 
     @error_handler
     def get_sequence_monomass(self, *args, **kwargs) -> float:
@@ -1040,6 +1081,18 @@ class Sequence:
             return sum([ResidueManager().rna_n14_idx2residue_d[i].monomass for i in self.sequence])
         elif self.seq_type == 'DNA':
             return sum([ResidueManager().dna_n14_idx2residue_d[i].monomass for i in self.sequence])
+        elif self.seq_type == 'RNADNA':
+            # 对于混合序列，需要根据每个 residue 的类型来计算质量
+            total_mass = 0.0
+            for idx in self.sequence:
+                # 优先检查 DNA 字典（因为 DNA residue 名称有 d 前缀，更特殊）
+                if idx in ResidueManager().dna_n14_idx2residue_d:
+                    total_mass += ResidueManager().dna_n14_idx2residue_d[idx].monomass
+                elif idx in ResidueManager().rna_n14_idx2residue_d:
+                    total_mass += ResidueManager().rna_n14_idx2residue_d[idx].monomass
+                else:
+                    raise ValueError(f"Residue index {idx} not found")
+            return total_mass
 
     @error_handler
     def get_len(self, *args, **kwargs) -> int:
@@ -1066,6 +1119,19 @@ class Sequence:
             
         elif self.seq_type == 'DNA':
             rt = merge_formula([ResidueManager().dna_n14_idx2residue_d[i].formula for i in self.sequence])
+        
+        elif self.seq_type == 'RNADNA':
+            # 对于混合序列，需要根据每个 residue 的类型来获取化学式
+            formula_list = []
+            for idx in self.sequence:
+                # 优先检查 DNA 字典（因为 DNA residue 名称有 d 前缀，更特殊）
+                if idx in ResidueManager().dna_n14_idx2residue_d:
+                    formula_list.append(ResidueManager().dna_n14_idx2residue_d[idx].formula)
+                elif idx in ResidueManager().rna_n14_idx2residue_d:
+                    formula_list.append(ResidueManager().rna_n14_idx2residue_d[idx].formula)
+                else:
+                    raise ValueError(f"Residue index {idx} not found")
+            rt = merge_formula(formula_list)
 
         return rt
 
@@ -1075,6 +1141,11 @@ class Sequence:
             return ResidueManager().rna_n14_idx2residue_d
         elif self.seq_type == 'DNA':
             return ResidueManager().dna_n14_idx2residue_d
+        elif self.seq_type == 'RNADNA':
+            # 对于混合序列，返回合并的字典（DNA 的会覆盖 RNA 的同名项）
+            rna_dict = ResidueManager().rna_n14_idx2residue_d
+            dna_dict = ResidueManager().dna_n14_idx2residue_d
+            return {**rna_dict, **dna_dict}
         
 
 def get_rnan14_residue_formula(nt):
@@ -1801,6 +1872,111 @@ def cal_RNA_molecuMass_fm_seq(rna_seq:Sequence, prime5, prime3, mod_d):
         raise ValueError(f"Error in calculating RNA molecular mass: {e}")
     
     return rna_seq_mass
+
+
+def cal_RNADNA_molecuMass_fm_seq(mixed_seq: Sequence, prime5, prime3, mod_d):
+    """
+    根据输入的 RNADNA 混合序列,5'端和3'端的基团，修饰，计算这一条混合序列的摩尔质量。
+    :param mixed_seq: Sequence，RNADNA 混合序列
+    :param prime5: str，5' termini formula
+    :param prime3: str，3' termini formula
+    :param mod_d: dict，修饰字典，{3: 'Gm'} 或 {3: 'dGm'}，DNA 修饰需要 d 前缀
+    :return: mixed_mass, float, Molecular Mass (MW) of this mixed sequence
+    """
+    try:
+        mixed_seq_mass = mixed_seq.get_sequence_monomass()
+        mixed_seq_mass += mixed_seq.get_termini5_monomass()
+        mixed_seq_mass += mixed_seq.get_termini3_monomass()
+        
+        if mod_d:
+            try:
+                for pos, mod_name in mod_d.items():
+                    # 判断是 RNA 修饰还是 DNA 修饰（DNA 修饰以 d 或 D 开头）
+                    mod_name_upper = mod_name.upper()
+                    if mod_name_upper.startswith('D') and len(mod_name_upper) > 1:
+                        # DNA 修饰，去掉 d/D 前缀后查找
+                        dna_mod_name = mod_name[1:]  # 去掉 d/D 前缀，保持原始大小写
+                        dna_mod_name_upper = dna_mod_name.upper()
+                        if dna_mod_name_upper in dna_modn14_mass_d:
+                            mixed_seq_mass += dna_modn14_mass_d[dna_mod_name_upper]
+                        else:
+                            raise ValueError(f"Invalid DNA modification name: {dna_mod_name}")
+                    else:
+                        # RNA 修饰
+                        mod_name_upper = mod_name.upper()
+                        if mod_name_upper in rna_modn14_mass_d:
+                            mixed_seq_mass += rna_modn14_mass_d[mod_name_upper]
+                        else:
+                            raise ValueError(f"Invalid RNA modification name: {mod_name}")
+            except KeyError as e:
+                raise ValueError(f"Invalid modification name: {e}")
+            except Exception as e:
+                raise ValueError(f"Error processing modifications: {e}")
+    except KeyError as e:
+        raise ValueError(f"Invalid nucleotide in mixed sequence: {e}")
+    except Exception as e:
+        raise ValueError(f"Error in calculating mixed sequence molecular mass: {e}")
+    
+    return mixed_seq_mass
+
+
+def get_RNADNA_formula(mixed_seq: Sequence, prime5, prime3, mod_d):
+    """
+    根据给定的 mixed_seq（RNADNA 混合序列），获得当前这条混合序列的分子式
+    :param mixed_seq: Sequence，RNADNA 混合序列
+    :param prime5: str，5' termini
+    :param prime3: str，3' termini
+    :param mod_d: dict，修饰字典，{mpos: mname}，DNA 修饰需要 d 前缀
+    :return: formu_d, dict，分子式字典
+    """
+    formu_d = mixed_seq.get_sequence_formula()
+
+    # 加上prime5和prime3基团的分子式
+    p5_f_d = get_RNADNA_prime5_formula(prime5)
+    p3_f_d = get_RNADNA_prime3_formula(prime3)
+    
+    # 合并化学式
+    for element, count in p5_f_d.items():
+        if element in formu_d:
+            formu_d[element] += count
+        else:
+            formu_d[element] = count
+    
+    for element, count in p3_f_d.items():
+        if element in formu_d:
+            formu_d[element] += count
+        else:
+            formu_d[element] = count
+
+    # 加上修饰的分子式
+    if mod_d:
+        for mpos, mname in mod_d.items():
+            # 判断是 RNA 修饰还是 DNA 修饰（DNA 修饰以 d 或 D 开头）
+            mname_upper = mname.upper()
+            if mname_upper.startswith('D') and len(mname_upper) > 1:
+                # DNA 修饰，去掉 d/D 前缀后查找
+                dna_mod_name = mname[1:]  # 去掉 d/D 前缀，保持原始大小写
+                dna_mod_name_upper = dna_mod_name.upper()
+                if dna_mod_name_upper in dna_modn14_formu_d:
+                    mod_formu_d = parse_formula(dna_modn14_formu_d[dna_mod_name_upper])
+                else:
+                    raise ValueError(f"Invalid DNA modification name: {dna_mod_name}")
+            else:
+                # RNA 修饰
+                mname_upper = mname.upper()
+                if mname_upper in rna_modn14_formu_d:
+                    mod_formu_d = parse_formula(rna_modn14_formu_d[mname_upper])
+                else:
+                    raise ValueError(f"Invalid RNA modification name: {mname}")
+            
+            # 合并修饰的化学式
+            for element, count in mod_formu_d.items():
+                if element in formu_d:
+                    formu_d[element] += count
+                else:
+                    formu_d[element] = count
+
+    return formu_d
 
 
 def get_DNA_formula(dna_seq:Sequence, prime5, prime3, mod_d):
