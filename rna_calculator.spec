@@ -1,20 +1,8 @@
 # -*- mode: python ; coding: utf-8 -*-
 import sys
 import os
-from PyInstaller.utils.hooks import collect_all
 
 block_cipher = None
-
-# 获取虚拟环境路径
-venv_bin = os.path.dirname(sys.executable)
-# 
-# 收集虚拟环境中的所有依赖
-# venv_data = collect_all('site-packages', include_py_files=True)
-
-# 获取虚拟环境的 bin 目录和 lib 目录
-# venv_lib = os.path.join(os.path.dirname(venv_bin), 'lib')
-# print(venv_lib)
-# print(venv_bin)
 
 # 获取项目根目录
 PROJ_PATH = os.path.dirname(os.path.abspath(SPEC))
@@ -77,7 +65,7 @@ app = BUNDLE(
     a.binaries,
     a.zipfiles,
     a.datas,
-    name='RNAcal 1.2.8.app',
+    name='RNAcal 1.2.10.app',
     icon='/Users/songge/RNA/RNAcalculator/icons/RNAcal.png',
     bundle_identifier=None,
     info_plist={
@@ -85,8 +73,8 @@ app = BUNDLE(
         'CFBundleDisplayName': 'RNAcal',
         'CFBundleGetInfoString': "Your App Description",
         'CFBundleIdentifier': "com.nibs.donglab.RNAcal",
-        'CFBundleVersion': "1.2.8",
-        'CFBundleShortVersionString': "1.2.8",
+        'CFBundleVersion': "1.2.10",
+        'CFBundleShortVersionString': "1.2.10",
         'NSHumanReadableCopyright': u"Copyright © 2024, NIBS Meng-Qiu Dong Lab, All Rights Reserved",
         'NSHighResolutionCapable': 'True'
     },

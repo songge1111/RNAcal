@@ -1,19 +1,19 @@
 import sys
 import os
-from PyQt5.QtWidgets import (QApplication, QMainWindow, QWidget,
+from PySide6.QtWidgets import (QApplication, QMainWindow, QWidget,
                             QVBoxLayout, QHBoxLayout, QLabel,
                             QLineEdit, QComboBox, QPushButton,
-                            QTextEdit, QAction, QSizePolicy, QGridLayout,
+                            QTextEdit, QSizePolicy, QGridLayout,
                             QScrollArea, QMessageBox, QCheckBox,
                             QFileDialog, QSpinBox, QToolBar,
                             QTableWidget, QTableWidgetItem, QMenu,
                             QGroupBox)
-from PyQt5.QtCore import Qt, QSize, pyqtSignal, QSizeF, QTimer, pyqtSlot
-from PyQt5.QtGui import (QIcon, QTextDocument, QTextCursor, 
+from PySide6.QtCore import Qt, QSize, Signal, QSizeF, QTimer, Slot
+from PySide6.QtGui import (QAction, QIcon, QTextDocument, QTextCursor,
                          QTextTableFormat, QTextLength,
                         QTextCharFormat, QTextTableCellFormat,
                         QFont)
-from PyQt5.QtPrintSupport import QPrintDialog, QPrinter, QPrintPreviewDialog
+from PySide6.QtPrintSupport import QPrintDialog, QPrinter, QPrintPreviewDialog
 import csv
 import xlsxwriter
 import inspect
@@ -45,8 +45,8 @@ sys.excepthook = exception_hook
 
 
 class CustomPrintPreviewDialog(QPrintPreviewDialog):
-    fontSizeChanged = pyqtSignal(int)
-    zoomChanged = pyqtSignal(int)
+    fontSizeChanged = Signal(int)
+    zoomChanged = Signal(int)
 
     def __init__(self, printer, parent=None):
         super().__init__(printer, parent)
@@ -461,22 +461,22 @@ class RNACalculator(QMainWindow):
         # 安全退出应用程序
         QApplication.quit()
 
-    @pyqtSlot()
+    @Slot()
     def on_rna_residue_changed(self):
         self.load_rna_residues()
 
-    @pyqtSlot()
+    @Slot()
     def on_prime5_termini_changed(self):
         rnautil.get_termini_info_ls(termini=5)
 
-    @pyqtSlot()
+    @Slot()
     def on_prime3_termini_changed(self):
         rnautil.get_termini_info_ls(termini=3)
 
     def load_rna_residues():
         pass
 
-    @pyqtSlot()
+    @Slot()
     @error_handler
     def on_modifications_changed(self, seq_type, *args, **kwargs):
         self.load_modifications_into_UI(seq_type)
@@ -604,7 +604,7 @@ class RNACalculator(QMainWindow):
     
         # self.peak_config_dialog.exec_()
 
-    @pyqtSlot()
+    @Slot()
     @error_handler
     def update_peak_loss_var_inRNAutil(self, *args, **kwargs):
         rnautil.update_peak_losses()
@@ -623,14 +623,14 @@ class RNACalculator(QMainWindow):
         self.modification_config_dialog.modifications_changed.connect(self.update_modification_var_inIsotopeModeler)
         # self.modification_config_dialog.exec_()
 
-    @pyqtSlot()
+    @Slot()
     @error_handler
     def update_modification_var_inIsotopeModeler(self, *args, **kwargs):
          if hasattr(self, 'isotope_modeler'):
             self.isotope_modeler.update_modification_var(seq_type=self.seq_type_combo.currentText())
         
 
-    @pyqtSlot()
+    @Slot()
     @error_handler
     def update_modification_var_inRNAutil(self, *args, **kwargs):
         rnautil.update_modifications()
@@ -641,7 +641,7 @@ class RNACalculator(QMainWindow):
         dialog.residues_changed.connect(self.update_residue_var_inRNAutil)
         dialog.exec_()
 
-    @pyqtSlot()
+    @Slot()
     @error_handler
     def update_residue_var_inRNAutil(self, *args, **kwargs):
         rnautil.update_residue_manager()
@@ -665,18 +665,18 @@ class RNACalculator(QMainWindow):
 
         dialog.exec_()
 
-    @pyqtSlot()
+    @Slot()
     @error_handler
     def update_termini_var_inRNAutil(self, termini: int, *args, **kwargs):
         rnautil.update_termini_manager(termini)
 
-    @pyqtSlot()
+    @Slot()
     @error_handler
     def update_termini_var_inIsotopeModeler(self, termini: int, *args, **kwargs):
         if hasattr(self, 'isotope_modeler'):
             self.isotope_modeler.update_termini_var(termini)
     
-    @pyqtSlot()
+    @Slot()
     @error_handler
     def update_termini_var_inUI(self, termini: int, *args, **kwargs):
         if termini == 5:

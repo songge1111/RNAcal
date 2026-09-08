@@ -1,4 +1,5 @@
 import os
+import sys
 
 # 定义全局变量
 # 注意:这里的全局变量只在当前模块(configpath.py)内可见
@@ -9,8 +10,11 @@ global BASE_DIR, rna_mod_ini_path, dna_mod_ini_path, aa_ini_path, element_ini_pa
     rna_residue_ini_path, manual_path, isotope_dat_path, image_path, \
     isotope_modeler_setting_json_path
 
-# 设置基础目录
-BASE_DIR = os.path.dirname(os.path.abspath(__file__))
+# 设置基础目录（支持 PyInstaller 打包后的路径）
+if getattr(sys, 'frozen', False):
+    BASE_DIR = getattr(sys, '_MEIPASS', os.path.dirname(os.path.abspath(sys.executable)))
+else:
+    BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 
 # 设置各配置文件路径
 rna_mod_ini_path = os.path.join(BASE_DIR, 'configfiles', 'rna_modification.ini')

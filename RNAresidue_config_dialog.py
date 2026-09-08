@@ -1,8 +1,8 @@
-from PyQt5.QtWidgets import (QDialog, QVBoxLayout, QHBoxLayout, QTableWidget, 
+from PySide6.QtWidgets import (QDialog, QVBoxLayout, QHBoxLayout, QTableWidget, 
                              QTableWidgetItem, QPushButton, QScrollArea, 
                              QWidget, QMessageBox, QLabel, QDialogButtonBox,
                              QHeaderView)
-from PyQt5.QtCore import Qt, pyqtSignal
+from PySide6.QtCore import Qt, Signal
 from functools import wraps
 import inspect
 import re
@@ -12,7 +12,7 @@ from configpath import rna_residue_ini_path
 
 
 class RNAResidueConfigDialog(QDialog):
-    residues_changed = pyqtSignal()
+    residues_changed = Signal()
 
     def error_handler(func):
         @wraps(func)

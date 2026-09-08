@@ -2,7 +2,6 @@ import numpy as np
 import re
 from typing import List, Dict, Tuple
 from itertools import combinations
-import matplotlib.pyplot as plt
 from itertools import groupby
 import math
 import configparser
@@ -12,7 +11,16 @@ from scripts.exceptions import CalculationError, InvalidInputError
 from enum import Enum
 from typing import Dict, Optional
 from functools import wraps
-from PyQt5.QtWidgets import (QMessageBox)
+
+try:
+    import matplotlib.pyplot as plt
+except ImportError:  # CLI / batch package may omit matplotlib
+    plt = None
+
+try:
+    from PySide6.QtWidgets import QMessageBox
+except ImportError:  # CLI / batch package does not need GUI
+    QMessageBox = None
 
 from configpath import (rna_mod_ini_path, dna_mod_ini_path, prime5_termini_ini_path, prime3_termini_ini_path, 
                     losstype_ini_path, BASE_DIR, rna_residue_ini_path, dna_residue_ini_path)
@@ -562,23 +570,45 @@ def get_RNA_mod_str(mod_d):
 
 def get_RNA_mod_d_fm_mod_str(mod_str, seqlen=None):
     """
-    :param mod_str: str, 'Gm(0);Am(1)'
+    :param mod_str: str, 'Gm(0);Am(1)' 或 'Gm(0);d[Am(1)]' (DNA修饰使用d[修饰名(位点)]格式)
     位点也可能是-1或者oligolen+1, 用来表示5'-termini和3'-termini
-    :return: {0:'Gm', 1:'Am'}, 根据msite从小到大排序
+    :return: {0:'Gm', 1:'Am'} 或 {0:'Gm', 1:'dAm'}, 根据msite从小到大排序
+    注意：DNA修饰会被解析为带d前缀的格式，如 'd[Am(1)]' -> {1:'dAm'}
     """
     mod_d = {}
     if mod_str:
         try:
             for a in mod_str.split(';'):
-                if '(' not in a or ')' not in a:
-                    raise ValueError(f"Invalid modification format: {a}")
-                mname = a.split('(')[0]
-                msite = a.split('(')[1][:-1]
+                a = a.strip()
+                if not a:
+                    continue
+                
+                # 检查是否是DNA修饰格式：d[修饰名(位点)]
+                if a.startswith('d[') and a.endswith(']'):
+                    # DNA修饰格式：d[Am(1)] -> 提取方括号内的内容
+                    inner_content = a[2:-1]  # 去掉 'd[' 和 ']'
+                    if '(' not in inner_content or ')' not in inner_content:
+                        raise ValueError(f"Invalid DNA modification format: {a}. Expected format: d[修饰名(位点)]")
+                    
+                    mname = inner_content.split('(')[0].strip()
+                    msite_str = inner_content.split('(')[1].split(')')[0].strip()
+                    
+                    # 添加d前缀
+                    mname = 'd' + mname
+                    
+                elif '(' in a and ')' in a:
+                    # RNA修饰格式：Am(1) 或兼容旧格式 dAm(1)
+                    mname = a.split('(')[0].strip()
+                    msite_str = a.split('(')[1].split(')')[0].strip()
+                else:
+                    raise ValueError(f"Invalid modification format: {a}. Expected format: '修饰名(位点)' or 'd[修饰名(位点)]'")
+                
                 # 检查msite是否为整数
                 try:
-                    msite = int(msite)
+                    msite = int(msite_str)
                 except ValueError:
-                    raise ValueError(f"修饰位点必须是整数: {msite}")
+                    raise ValueError(f"修饰位点必须是整数: {msite_str}")
+                
                 # 检查整数是否在目标范围，目标范围为-1<=msite<=seqlen
                 # -1代表prime5修饰，seqlen代表prime3修饰
                 if msite < -1:
@@ -586,11 +616,10 @@ def get_RNA_mod_d_fm_mod_str(mod_str, seqlen=None):
                 if seqlen and msite > seqlen:
                     raise ValueError(f"Invalid modification site: {msite}. Site must be <= seqlen.")
                 
-                # msite = int(msite)
                 mod_d[msite] = mname
             return {k:v for k,v in sorted(mod_d.items(), key=lambda x:x[0], reverse=False)}
         except Exception as e:
-            raise ValueError(f"Error in parsing modification string: {e}\nPlease input modification string like: 'Gm(0);Am(1)'")
+            raise ValueError(f"Error in parsing modification string: {e}\nPlease input modification string like: 'Gm(0);Am(1)' or 'Gm(0);d[Am(1)]'")
     else:
         return mod_d
 
@@ -1824,7 +1853,15 @@ def cal_DNA_molecuMass_fm_seq(dna_seq: Sequence, prime5, prime3, mod_d):
         if mod_d:
             try:
                 for pos, mod_name in mod_d.items():
-                    dna_seq_mass += dna_modn14_mass_d[mod_name]
+                    # 对于纯DNA序列，如果修饰名称以d开头，去掉d前缀后查找
+                    # 这样可以兼容用户在混合序列中使用的d前缀格式
+                    mod_name_to_lookup = mod_name
+                    if mod_name and len(mod_name) > 1 and mod_name[0].lower() == 'd':
+                        mod_name_to_lookup = mod_name[1:]  # 去掉d前缀，保持原始大小写
+                    if mod_name_to_lookup in dna_modn14_mass_d:
+                        dna_seq_mass += dna_modn14_mass_d[mod_name_to_lookup]
+                    else:
+                        raise ValueError(f"Invalid DNA modification name: {mod_name_to_lookup}")
             except KeyError as e:
                 raise ValueError(f"Invalid modification name: {e}")
             except Exception as e:
@@ -1861,7 +1898,11 @@ def cal_RNA_molecuMass_fm_seq(rna_seq:Sequence, prime5, prime3, mod_d):
         if mod_d:
             try:
                 for pos, mod_name in mod_d.items():
-                    rna_seq_mass += rna_modn14_mass_d[mod_name]
+                    # 直接使用原始修饰名称查找，不修改大小写
+                    if mod_name in rna_modn14_mass_d:
+                        rna_seq_mass += rna_modn14_mass_d[mod_name]
+                    else:
+                        raise ValueError(f"Invalid RNA modification name: {mod_name}")
             except KeyError as e:
                 raise ValueError(f"Invalid modification name: {e}")
             except Exception as e:
@@ -1891,21 +1932,19 @@ def cal_RNADNA_molecuMass_fm_seq(mixed_seq: Sequence, prime5, prime3, mod_d):
         if mod_d:
             try:
                 for pos, mod_name in mod_d.items():
-                    # 判断是 RNA 修饰还是 DNA 修饰（DNA 修饰以 d 或 D 开头）
-                    mod_name_upper = mod_name.upper()
-                    if mod_name_upper.startswith('D') and len(mod_name_upper) > 1:
-                        # DNA 修饰，去掉 d/D 前缀后查找
-                        dna_mod_name = mod_name[1:]  # 去掉 d/D 前缀，保持原始大小写
-                        dna_mod_name_upper = dna_mod_name.upper()
-                        if dna_mod_name_upper in dna_modn14_mass_d:
-                            mixed_seq_mass += dna_modn14_mass_d[dna_mod_name_upper]
+                    # 判断是 RNA 修饰还是 DNA 修饰（DNA 修饰以小写 d 开头，如 dGm）
+                    # 注意：这里检查的是原始字符串的第一个字符，因为修饰名称可能区分大小写
+                    if mod_name and len(mod_name) > 1 and mod_name[0].lower() == 'd':
+                        # DNA 修饰，去掉 d 前缀后查找
+                        dna_mod_name = mod_name[1:]  # 去掉 d 前缀，保持原始大小写
+                        if dna_mod_name in dna_modn14_mass_d:
+                            mixed_seq_mass += dna_modn14_mass_d[dna_mod_name]
                         else:
                             raise ValueError(f"Invalid DNA modification name: {dna_mod_name}")
                     else:
-                        # RNA 修饰
-                        mod_name_upper = mod_name.upper()
-                        if mod_name_upper in rna_modn14_mass_d:
-                            mixed_seq_mass += rna_modn14_mass_d[mod_name_upper]
+                        # RNA 修饰（不变），直接使用原始修饰名称查找
+                        if mod_name in rna_modn14_mass_d:
+                            mixed_seq_mass += rna_modn14_mass_d[mod_name]
                         else:
                             raise ValueError(f"Invalid RNA modification name: {mod_name}")
             except KeyError as e:
@@ -1951,21 +1990,19 @@ def get_RNADNA_formula(mixed_seq: Sequence, prime5, prime3, mod_d):
     # 加上修饰的分子式
     if mod_d:
         for mpos, mname in mod_d.items():
-            # 判断是 RNA 修饰还是 DNA 修饰（DNA 修饰以 d 或 D 开头）
-            mname_upper = mname.upper()
-            if mname_upper.startswith('D') and len(mname_upper) > 1:
-                # DNA 修饰，去掉 d/D 前缀后查找
-                dna_mod_name = mname[1:]  # 去掉 d/D 前缀，保持原始大小写
-                dna_mod_name_upper = dna_mod_name.upper()
-                if dna_mod_name_upper in dna_modn14_formu_d:
-                    mod_formu_d = parse_formula(dna_modn14_formu_d[dna_mod_name_upper])
+            # 判断是 RNA 修饰还是 DNA 修饰（DNA 修饰以小写 d 开头，如 dGm）
+            # 注意：这里检查的是原始字符串的第一个字符
+            if mname and len(mname) > 1 and mname[0].lower() == 'd':
+                # DNA 修饰，去掉 d 前缀后查找
+                dna_mod_name = mname[1:]  # 去掉 d 前缀，保持原始大小写
+                if dna_mod_name in dna_modn14_formu_d:
+                    mod_formu_d = parse_formula(dna_modn14_formu_d[dna_mod_name])
                 else:
                     raise ValueError(f"Invalid DNA modification name: {dna_mod_name}")
             else:
-                # RNA 修饰
-                mname_upper = mname.upper()
-                if mname_upper in rna_modn14_formu_d:
-                    mod_formu_d = parse_formula(rna_modn14_formu_d[mname_upper])
+                # RNA 修饰（不变），直接使用原始修饰名称查找
+                if mname in rna_modn14_formu_d:
+                    mod_formu_d = parse_formula(rna_modn14_formu_d[mname])
                 else:
                     raise ValueError(f"Invalid RNA modification name: {mname}")
             
@@ -2009,7 +2046,14 @@ def get_DNA_formula(dna_seq:Sequence, prime5, prime3, mod_d):
     # 加上修饰的分子式
     if mod_d:
         for mpos, mname in mod_d.items():
-            mod_formu_d = parse_formula(dna_modn14_formu_d[mname])
+            # 对于纯DNA序列，如果修饰名称以d开头，去掉d前缀后查找
+            mod_name_to_lookup = mname
+            if mname and len(mname) > 1 and mname[0].lower() == 'd':
+                mod_name_to_lookup = mname[1:]  # 去掉d前缀，保持原始大小写
+            if mod_name_to_lookup in dna_modn14_formu_d:
+                mod_formu_d = parse_formula(dna_modn14_formu_d[mod_name_to_lookup])
+            else:
+                raise ValueError(f"Invalid DNA modification name: {mod_name_to_lookup}")
             for k,v in mod_formu_d.items():
                 if k in formu_d:
                     formu_d[k] += v
@@ -2050,7 +2094,11 @@ def get_RNA_formula(rna_seq: Sequence, prime5, prime3, mod_d):
     # 加上修饰的分子式
     if mod_d:
         for mpos, mname in mod_d.items():
-            mod_formu_d = parse_formula(rna_modn14_formu_d[mname])
+            # 直接使用原始修饰名称查找，不修改大小写
+            if mname in rna_modn14_formu_d:
+                mod_formu_d = parse_formula(rna_modn14_formu_d[mname])
+            else:
+                raise ValueError(f"Invalid RNA modification name: {mname}")
             for k,v in mod_formu_d.items():
                 if k in formu_d:
                     formu_d[k] += v
@@ -3709,8 +3757,6 @@ def cal_mass_from_mz(mz, charge, charge_mode):
 计算离子匹配显著性的一些指标
 """
 
-import scripts.pep_utils as peputils
-
 
 def match_spec(all_theo_ion_d, spec):
     """
@@ -3731,6 +3777,8 @@ def match_spec(all_theo_ion_d, spec):
     :return: ion_types, all_theo_mzs, match_all_theo_ints
     返回类型为np.Array
     """
+    import scripts.pep_utils as peputils
+
     match_all_theo_ints = []
     all_theo_mzs = list(all_theo_ion_d.values())
     ion_types = list(all_theo_ion_d.keys())
@@ -4020,6 +4068,8 @@ def draw_rna_with_oligos(rna_seq, prime5, prime3, mod_d, oligos, row_nt_num=40):
     :param oligos:
     :return:
     """
+    if plt is None:
+        raise ImportError("matplotlib is required for draw_rna_with_oligos")
 
     def cal_row_col_pos(ntpos, row_nt_num):
         """

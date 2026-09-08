@@ -1,6 +1,6 @@
-from PyQt5.QtGui import (QPalette, QColor)
-from PyQt5.QtWidgets import QTextEdit
-from PyQt5.QtCore import Qt, QSize
+from PySide6.QtGui import (QPalette, QColor)
+from PySide6.QtWidgets import QTextEdit
+from PySide6.QtCore import Qt, QSize
 
 
 class PlaceholderTextEdit(QTextEdit):

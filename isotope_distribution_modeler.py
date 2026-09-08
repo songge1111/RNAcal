@@ -1,13 +1,14 @@
 import sys, os
 import json
-from PyQt5.QtWidgets import (QWidget, QVBoxLayout, QHBoxLayout, QPushButton, QLabel, 
+os.environ.setdefault('QT_API', 'pyside6')
+from PySide6.QtWidgets import (QWidget, QVBoxLayout, QHBoxLayout, QPushButton, QLabel, 
                              QApplication, QTabWidget, QComboBox, QTableWidget, 
                              QTableWidgetItem, QHeaderView, QSizePolicy, QGroupBox,
                              QMessageBox, QScrollArea, QLabel, QColorDialog, QLineEdit,
                              QGridLayout)
-from PyQt5.QtCore import Qt, QByteArray, QMimeData, QBuffer
-from PyQt5.QtGui import QClipboard, QFont, QImage, QPainter
-from matplotlib.backends.backend_qt5agg import FigureCanvasQTAgg as FigureCanvas
+from PySide6.QtCore import Qt, QByteArray, QMimeData, QBuffer
+from PySide6.QtGui import QClipboard, QFont, QImage, QPainter
+from matplotlib.backends.backend_qtagg import FigureCanvasQTAgg as FigureCanvas
 from matplotlib.figure import Figure
 import matplotlib.pyplot as plt
 from functools import wraps
@@ -709,10 +710,10 @@ class IsotopeDistributionModeler(QWidget):
             self.prime3_combo.addItems(prime3_termini)
 
 
-from PyQt5.QtCore import QThread, pyqtSignal
+from PySide6.QtCore import QThread, Signal
 
 class UpdateThread(QThread):
-    update_finished = pyqtSignal(object)
+    update_finished = Signal(object)
 
     def __init__(self, update_func):
         super().__init__()

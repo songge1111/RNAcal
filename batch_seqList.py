@@ -1,3 +1,5 @@
+# 此脚本功能：用户输入序列列表，批量生成每条序列各种价态的母离子mz以及化学式。
+
 import csv
 import RNA_utils_vcurrent as rnautil
 
@@ -27,12 +29,9 @@ def batch_process_sequences(sequence_list, output_file, prime5, prime3, mod_d, p
 
 def main():
     sequence_list = [
-        'UAUAUGCAAGUCCGGCCAGAC', 
-        'UAUAUGCAAGUCCGGCCACAC', 
-        'UGUAUGCAAGUCCGGCCAGAC', 
-        'UGUAUGCAAGUCCGGCCACAC'
+        'AUAUUGAUCCUUCAUG', 'AUAUUGAUCCUUCCUG', 'AUAUUGAUGCUUCAUG', 'AUAUUGAUGCUUCCUG', 'AUGUUGAUCCUUCAUG', 'AUGUUGAUCCUUCCUG', 'AUGUUGAUGCUUCAUG', 'AUGUUGAUGCUUCCUG'
     ]
-    output_file = "sg-STD2-2sites_precursor_peaks_results.csv"
+    output_file = "2025-01-17-02_neg.csv"
 
     # 这里需要根据实际情况设置其他参数
     prime5 = "OH"

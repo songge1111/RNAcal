@@ -110,12 +110,11 @@ def get_aa_mass(aa_d, ele_d):
     return aa_mass_d
 
 
-aa_ini_path = r"/Users/songge/RNAengine_py/config_files/aa.ini"
+from configpath import aa_ini_path, element_ini_path
 aa_d = read_aa_ini(aa_ini_path)
 # print(aa_d)
 
-ele_ini_path = r"/Users/songge/RNAengine_py/config_files/element.ini"
-ele_d = read_ele_ini(ele_ini_path)
+ele_d = read_ele_ini(element_ini_path)
 # print(ele_d)
 
 aa_mass_d = get_aa_mass(aa_d, ele_d)

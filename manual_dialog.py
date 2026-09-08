@@ -1,6 +1,6 @@
 import markdown
-from PyQt5.QtWidgets import QDialog, QVBoxLayout, QTextBrowser
-from PyQt5.QtCore import Qt
+from PySide6.QtWidgets import QDialog, QVBoxLayout, QTextBrowser
+from PySide6.QtCore import Qt
 import os, sys
 from configpath import manual_path, image_path
 import inspect

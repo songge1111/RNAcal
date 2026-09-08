@@ -1,20 +1,19 @@
-from PyQt5.QtWidgets import (QDialog, QTabWidget, QVBoxLayout, QHBoxLayout, 
+from PySide6.QtWidgets import (QDialog, QTabWidget, QVBoxLayout, QHBoxLayout, 
                              QTableWidget, QTableWidgetItem, QPushButton, 
                              QScrollArea, QWidget, QMessageBox, QComboBox,
                              QLabel, QDialogButtonBox, QSizePolicy, QHeaderView,
                              QCheckBox)
-from PyQt5.QtCore import Qt
+from PySide6.QtCore import Qt, Signal
 import configparser
 from functools import wraps
 import inspect
-from PyQt5.QtCore import Qt, pyqtSignal
 
 from place_holder_textedit import PlaceholderTextEdit
 from configpath import losstype_ini_path
 
 
 class PeakConfigDialog(QDialog):
-    peak_loss_changed = pyqtSignal()
+    peak_loss_changed = Signal()
     def error_handler(func):
         @wraps(func)
         def wrapper(self, *args, **kwargs):
@@ -280,7 +279,7 @@ class PeakConfigDialog(QDialog):
 
 
 class AddItemDialog(QDialog):
-    data_ready = pyqtSignal(list)
+    data_ready = Signal(list)
 
     def error_handler(func):
         @wraps(func)

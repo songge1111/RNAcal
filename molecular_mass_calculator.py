@@ -1,6 +1,6 @@
-from PyQt5.QtWidgets import (QWidget, QVBoxLayout, QHBoxLayout, QPushButton,
+from PySide6.QtWidgets import (QWidget, QVBoxLayout, QHBoxLayout, QPushButton,
                              QLabel, QMessageBox, QApplication)
-from PyQt5.QtCore import Qt
+from PySide6.QtCore import Qt
 from place_holder_textedit import PlaceholderTextEdit
 from RNA_utils_vcurrent import mono_molecular_mass_calculator, average_molecular_mass_calculator
 from functools import wraps

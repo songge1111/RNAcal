@@ -1,9 +1,9 @@
-from PyQt5.QtWidgets import (QDialog, QTabWidget, QVBoxLayout, QHBoxLayout, 
+from PySide6.QtWidgets import (QDialog, QTabWidget, QVBoxLayout, QHBoxLayout, 
                              QTableWidget, QTableWidgetItem, QPushButton, 
                              QScrollArea, QWidget, QMessageBox, QComboBox,
                              QLabel, QDialogButtonBox, QSizePolicy, QHeaderView,
                              QCheckBox)
-from PyQt5.QtCore import Qt, pyqtSignal
+from PySide6.QtCore import Qt, Signal
 import configparser
 from functools import wraps
 import inspect
@@ -16,7 +16,7 @@ from configpath import rna_mod_ini_path, dna_mod_ini_path
 class ModificationConfigDialog(QDialog):
     # 添加一个新的信号
     # 在Python中,定义在__init__方法内部的变量是实例变量,只属于特定的实例,不能被其他实例共享。
-    # pyqtSignal()通常定义为类变量,以便所有实例可以共享同一个信号。
+    # Signal()通常定义为类变量,以便所有实例可以共享同一个信号。
     # 当modification改变时,modification_changed信号被发出:
     # 1. 发送方(this class)调用self.modification_changed.emit()
     # 2. 接收方之前通过connect()方法连接到这个信号
@@ -30,7 +30,7 @@ class ModificationConfigDialog(QDialog):
     # 1. 提高了程序的响应性,避免了长时间的阻塞操作
     # 2. 允许多个接收方独立地响应同一个信号,而不会相互干扰
     # 3. 发送方和接收方之间实现了解耦,增强了代码的模块化和可维护性
-    modifications_changed = pyqtSignal()
+    modifications_changed = Signal()
     
     def error_handler(func):
         @wraps(func)
@@ -232,7 +232,7 @@ class ModificationConfigDialog(QDialog):
 
 class AddModificationDialog(QDialog):
 
-    data_ready = pyqtSignal(list)
+    data_ready = Signal(list)
 
     def error_handler(func):
         @wraps(func)

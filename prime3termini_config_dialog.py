@@ -1,9 +1,9 @@
-from PyQt5.QtWidgets import (QDialog, QVBoxLayout, QHBoxLayout, QTableWidget, 
+from PySide6.QtWidgets import (QDialog, QVBoxLayout, QHBoxLayout, QTableWidget, 
                              QTableWidgetItem, QPushButton, QScrollArea, 
                              QWidget, QMessageBox, QLabel, QDialogButtonBox,
                              QHeaderView)
-from PyQt5.QtCore import pyqtSignal
-from PyQt5.QtGui import QFont
+from PySide6.QtCore import Signal
+from PySide6.QtGui import QFont
 import re
 import inspect
 from functools import wraps
@@ -13,7 +13,7 @@ from configpath import prime3_termini_ini_path
 
 
 class Prime3TerminiDialog(QDialog):
-    termini3_changed = pyqtSignal()
+    termini3_changed = Signal()
 
     def error_handler(func):
         @wraps(func)
